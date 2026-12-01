@@ -391,3 +391,4 @@ dialog{background:#f7fbf9!important}
 
 /* Live-Lage */
 .lage-run{border-top:1px solid var(--line,#ddd);padding:.5rem 0}.lage-run summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.lage-run summary small{width:100%;opacity:.7}.lage-pc{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}@media(max-width:520px){.lage-pc{grid-template-columns:1fr}}
+.rv{border-top:1px solid var(--bd,#ddd);padding:.4rem 0}.rv summary{cursor:pointer;display:flex;flex-direction:column}.rv summary small{opacity:.7}.rv-read{margin-top:.6rem;padding-top:.4rem;border-top:1px dashed var(--bd,#ddd)}

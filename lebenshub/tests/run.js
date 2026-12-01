@@ -268,6 +268,28 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('13) Wissen auffrischen und Muster');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const K = know();
+        for (let i = 0; i < 5; i++) K.push({ id: 'rv' + i, title: 'Lerninhalt ' + i, status: 'Gelesen', summary: 'Eine ausreichend lange Zusammenfassung mit Kernaussagen zum Thema Speicher und Netze für die Wiederholung.', points: ['Punkt A', 'Punkt B'], added: '2026-11-2' + i, tags: ['Test'] });
+        K.push({ id: 'zl1', title: 'Paper zur Promotion', status: 'Zu lesen', tags: ['Promotion'], added: '2026-11-01', summary: 'x' });
+        S.review = {}; TAB = 'today'; render();
+        const shown = document.querySelectorAll('.rv').length, first = rvToday()[0].id;
+        reviewAct('rvOk', { dataset: { v: first } });
+        const st = rv().k[first], left = rvToday().length;
+        const read = rvRead(); reviewAct('rvRead', { dataset: { v: read.id } });
+        const days = hl().days; for (let i = 0; i < 10; i++) { const d = H.add(H.today(), -i); days[d] = Object.assign(days[d] || {}, { sleep: 6 + i * 0.2, energy: 2 + i * 0.2, mood: 3 }); }
+        TAB = 'health'; render();
+        return { shown, st, left, readOk: know().find(k => k.id === 'zl1').status === 'Gelesen', readFirst: read.id, pat: rvPatterns(), card: /Schlaf/.test((document.body.textContent.match(/Muster[\s\S]{0,400}/) || [''])[0]), w: document.documentElement.scrollWidth <= innerWidth + 1 };
+      });
+      ok(r.shown === 3 && r.left === 2 && r.st.n === 1 && r.st.next > new Date().toISOString().slice(0, 10), 'zeigt 3 Einträge, „Wusste ich“ plant die Wiederholung', r);
+      ok(r.readFirst === 'zl1' && r.readOk, 'Lesestau: Promotion zuerst, „Gelesen“ setzt den Status', r);
+      ok(r.pat.some(x => x.lx === 'Schlaf' && x.ly === 'Energie' && x.r > 0.9) && r.card && r.w, 'Muster: Schlaf ↔ Energie erkannt und angezeigt', r.pat);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
