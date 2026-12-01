@@ -490,21 +490,24 @@ function msgHtml(m, i) {
 }
 function viewChatArt() {
   const msgs = CHAT.filter(m => !m.local).map((m, i, a) => msgHtml(m, i === a.length - 1 ? CHAT.length - 1 : -1)).join('')
-    || '<div class="hint">Frag mich alles zu deinem Hub – Projekte, Wissen, Finanzen, Gesundheit, Termine – oder erzähl mir, was ansteht. Ich suche die passenden Stellen selbst heraus, merke mir Entscheidungen und trage Neues ein. Läuft über dein Claude-Abo.</div>' + chatSuggest();
+    || '<div class="gpt-hero">Wobei kann ich helfen?</div><div class="hint" style="text-align:center">Frag mich alles zu deinem Hub oder erzähl, was ansteht. Ich suche die passenden Stellen, merke mir Entscheidungen und trage Neues ein. Läuft über dein Claude-Abo.</div>' + chatSuggest();
   const voice = true;
   return `<section class="card wide chat"><h2>${odi().on ? esc(odi().name) : 'Assistent'}<small class="chips">
       <button class="chip ${talkMode ? 'due' : 'd'}" data-act="ctalk">${talkMode ? '🎙 Gespräch läuft' : '🎙 Gespräch'}</button>
       <button class="chip ${speakOn ? '' : 'd'}" data-act="ctts">${speakOn ? '🔊 Vorlesen an' : '🔈 Vorlesen aus'}</button>
+      <button class="chip d" data-act="cgpt" title="Öffnet ChatGPT mit deiner Frage (ohne Hub-Daten)">ChatGPT ↗</button>
       ${CHAT.length ? '<button class="chip d" data-act="cclear">Leeren</button>' : ''}</small></h2>
     ${typeof odiOrb === 'function' ? odiOrb() : ''}<div class="msgs" id="msgs">${msgs}${chatBusy ? `<div class="msg assistant"><div class="typing stream" id="stream">${esc(chatStream || 'Claude denkt nach …')}</div><button class="chip d" data-act="cstop">Stopp</button></div>` : ''}${recog ? `<div class="msg user"><div class="typing" id="hearing">${esc(hearing || 'Ich höre zu …')}</div></div>` : ''}</div>
     ${chatFiles.length ? `<div class="hint">📎 ${chatFiles.map(f => esc(f.name)).join(', ')} <button class="chip d" data-act="cfclear">entfernen</button></div>` : ''}
     <div class="chatbar"><button class="icon-btn" data-act="cattach" aria-label="Foto oder PDF anhängen">＋</button>
       <textarea id="chatIn" rows="1" placeholder="Schreiben …" ${chatBusy ? 'disabled' : ''}>${esc(chatDraft)}</textarea>
       ${voice ? `<button class="icon-btn ${recog ? 'on' : ''}" data-act="cmic" aria-label="Sprechen">🎤</button>` : ''}
-      <button class="btn" data-act="csend" ${chatBusy ? 'disabled' : ''}>Senden</button></div></section>`;
+      <button class="btn send" data-act="csend" aria-label="Senden" ${chatBusy ? 'disabled' : ''}>↑</button></div></section>`;
 }
-const CHAT_SUGGEST = ['Was steht heute und diese Woche an?', 'Wo steht mein Heideck-Speicherprojekt und was ist der nächste Schritt?', 'Welche Förderung passt jetzt für meine Gründung?', 'Welche Aktien aus dem Radar sind gerade günstig?', 'Was hast du dir über mich gemerkt?', 'Fasse mein Gesamtkonzept in drei Sätzen zusammen.'];
-function chatSuggest() { return `<div class="chips sugg">${CHAT_SUGGEST.map(q => `<button class="chip d" data-act="csugg" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>`; }
+const CHAT_SUGGEST = [['Was steht heute an?', 'Termine, Fristen, Routinen'], ['Wo steht EnHyTech?', 'Gate, Kunde, nächster Schritt'], ['Welche Mails brauchen eine Antwort?', 'Posteingang mit Vorschlägen'], ['Was lerne ich diese Woche?', 'Lastgang, KI-Kurse'], ['Welche Förderung passt jetzt?', 'Gründung und Projekte'], ['Was hast du dir über mich gemerkt?', 'Gedächtnis und Entscheidungen']];
+function chatSuggest() { return `<div class="gpt-grid">${CHAT_SUGGEST.map(([q, d]) => `<button data-act="csugg" data-v="${esc(q)}">${esc(q)}<small>${esc(d)}</small></button>`).join('')}</div>`; }
+function askBar() { return `<section class="card wide" style="padding:10px"><div class="askbar"><input id="askIn" type="text" placeholder="Frag ${esc(odi().on ? odi().name : 'Odi')} etwas …" enterkeyhint="send" autocomplete="off"><button class="icon-btn" data-act="askgo" data-v="mic" aria-label="Sprechen">🎤</button><button class="btn send" data-act="askgo" aria-label="Fragen">↑</button></div></section>`; }
+document.addEventListener('keydown', e => { if (e.target && e.target.id === 'askIn' && e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('[data-act=askgo]:not([data-v])'); if (b) b.click(); } });
 function scrollChat() { requestAnimationFrame(() => { const m = $('msgs'); if (m) m.scrollTop = m.scrollHeight; }); }
 
 function chatAct(act, b) {
@@ -610,3 +613,4 @@ function odiWake() {
   odiAwake = false; render(); scrollChat();
 }
 window.addEventListener('hashchange', odiWake);
+

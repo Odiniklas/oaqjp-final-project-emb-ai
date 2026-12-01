@@ -246,6 +246,28 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('12) Live-Lage (eigenes Grok)');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(async () => {
+        TAB = 'files'; render();
+        const card = !!document.querySelector('.lage');
+        know().push({ id: 'k1', title: 'Batteriespeicher Bayern Markt', summary: 'Gewerbespeicher wachsen.', tags: ['BESS'], added: '2026-11-30' });
+        await lageRun('Batteriespeicher Bayern');
+        const noWeb = (window.__mcp || []).filter(x => /Firecrawl/.test(x)).length;
+        S.settings.lageWeb = true; await lageRun('Batteriespeicher Bayern');
+        const run = lage().runs[0];
+        return { card, noWeb, web: (window.__mcp || []).some(x => /firecrawl_search/.test(x)), runs: lage().runs.length, mood: run.stimmung, n: run.n, prompt: /Batteriespeicher Bayern Markt/.test(window.__lagePrompt || '') && /Termin Physio/.test(window.__lagePrompt || ''),
+          shown: !!document.querySelector('.lage-run') && /Speicher boomen/.test(document.querySelector('.lage').textContent), w: document.documentElement.scrollWidth <= innerWidth + 1 };
+      });
+      ok(r.card && r.shown && r.w, 'Karte im Wissen sichtbar, Ergebnis angezeigt, kein seitliches Scrollen', r);
+      ok(r.noWeb === 0 && r.web && r.n.web === 1, 'Websuche nur wenn eingeschaltet', r);
+      ok(r.prompt && r.runs === 1 && r.mood === 'positiv', 'nutzt Hub-Wissen und Mails, ersetzt gleiche Abfrage', r);
+      const k = await p.evaluate(() => { lageAct('lageKeep', { dataset: { v: lage().runs[0].id } }); return know().some(x => /^Live-Lage · Batteriespeicher/.test(x.title)); });
+      ok(k, 'Ergebnis lässt sich ins Wissen speichern');
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

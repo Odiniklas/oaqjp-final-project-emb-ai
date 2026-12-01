@@ -18,7 +18,9 @@ const ICON = {
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   health: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>'
 };
-const TABS = [['today', 'Heute'], ['cal', 'Kalender'], ['chat', 'Odi'], ['routines', 'Routinen'], ['work', 'Arbeit'], ['research', 'Forschung'], ['money', 'Finanzen'], ['life', 'Leben'], ['health', 'Gesundheit'], ['files', 'Wissen']];
+const TABS = [['today', 'Heute'], ['cal', 'Kalender'], ['chat', 'Odi'], ['routines', 'Routinen'], ['work', 'Arbeit'], ['startup', 'Startup'], ['learn', 'Lernen'], ['research', 'Forschung'], ['money', 'Finanzen'], ['life', 'Leben'], ['health', 'Gesundheit'], ['files', 'Wissen']];
+ICON.learn = '<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>';
+ICON.startup = '<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.1 2.1 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/>';
 const BW = ['Entwurf', 'Versandt', 'Termin', 'Stand prüfen', 'Absage'];
 
 /* Listen-Definitionen. Inhalte kommen per Import (Startdaten/Backup) oder werden in der App angelegt. */
@@ -37,6 +39,8 @@ const C = [
   { k: 'h', tab: 'health', title: 'Gesundheitsdokumente', st: ['Abgelegt', 'Prüfen', 'Fehlt'], date: 1, hint: 'Nur Titel und Fristen, keine Befunde. Du wirst am Vortag erinnert.' },
   { k: 'x', tab: 'health', title: 'Verletzungen & Beschwerden', st: ['Akut', 'In Behandlung', 'Heilt', 'Ausgeheilt'], dn: 1, date: 1, hint: 'Was, seit wann, Behandlung/Arzt als Notiz. Datum = nächster Termin.' },
   { k: 'v', tab: 'life-alt', title: 'Versicherungen (alt)', st: ['Aktiv', 'Angebot', 'Prüfen'], date: 1, hint: 'Fälligkeit/Kündigungsfrist als Datum. Keine Policen-Nummern.' },
+  { k: 'ln', tab: 'learn-x', title: 'Lernaufgaben', st: ['Offen', 'Läuft', 'Erledigt'], dn: 1, date: 1, hint: 'Antippen zum Bearbeiten, Status-Chip wechselt Offen → Läuft → Erledigt.' },
+  { k: 'bv', tab: 'learn-x', title: 'Buchvorschläge – du stimmst ab', st: ['Vorschlag', 'Gefällt mir', 'Nein danke'], hint: 'Tippe auf den Status-Chip: Vorschlag → Gefällt mir → Nein danke. Der Bücher-Job liest deine Wahl und schlägt danach Ähnliches vor oder lässt es sein.' },
   { k: 'dw', tab: 'files', title: 'Wohnung', st: ['Abgelegt', 'Prüfen', 'Fehlt'], hint: 'Übersicht deiner Unterlagen: abgelegt, zu prüfen oder fehlend.' },
   { k: 'dm', tab: 'files', title: 'Mobilität', st: ['Abgelegt', 'Prüfen', 'Fehlt'] },
   { k: 'dp', tab: 'files', title: 'Projekte & Forschung', st: ['Abgelegt', 'Prüfen', 'Fehlt'] },
@@ -128,7 +132,7 @@ function routineRow(r, t) {
   }
   const meta = (r.claude ? ['Claude ' + r.claude.run, 'Erinnerung ' + r.time] : [H.freqLabel(r), r.time, r.note]).filter(Boolean).map(esc).join(' · ');
   const tag = r.claude ? '<span class="ctag">Claude</span> ' : '';
-  return `<div class="row ${r.last === t && !st.due ? 'done' : ''}">${btn}<button class="t" data-act="redit" data-id="${r.id}">${tag}${esc(r.n)}<small>${meta}</small></button>${chip}</div>`;
+  return `<div class="row ${r.last === t && !st.due ? 'done' : ''}">${btn}<button class="t" data-act="redit" data-id="${r.id}">${tag}${esc(r.n)}<small>${meta}</small></button><button class="chip" data-act="rtView" data-id="${r.id}" aria-label="Inhalt ansehen" title="Inhalt ansehen">Ansehen ›</button>${chip}</div>`;
 }
 
 function upCard() {
@@ -247,12 +251,15 @@ function jobsCard() {
     <div class="hint">Tippe auf einen Job: Du siehst, was beim letzten Lauf herauskam, welche Änderungen im Hub übernommen wurden und die früheren Läufe.</div>
     ${G.map(g => { const j = g.runs[0];
       return `<details class="job"${JOBOPEN === g.n ? ' open' : ''} data-job="${esc(g.n)}"><summary><span class="job-n"><b>${esc(g.n)}</b><small>${esc(jobWhen(j.at))}${g.runs.length > 1 ? ' · ' + g.runs.length + ' Läufe' : ''}${j.labels.length ? ' · ' + j.labels.length + (j.labels.length === 1 ? ' Änderung' : ' Änderungen') : ''}</small></span><span class="job-x">›</span></summary>
-        <div class="job-b">${j.summary ? `<p>${esc(j.summary)}</p>` : ''}
+        <div class="job-b">${j.summary ? `<p style="white-space:pre-wrap;word-break:break-word">${esc(j.summary)}</p>` : ''}
           ${j.labels.length ? `<div class="job-h">Im Hub übernommen</div><ul class="acts">${j.labels.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
           <div class="job-f">${j.doc ? `<a class="btn ghost" href="${esc(j.doc)}" target="_blank" rel="noopener">Bericht öffnen</a>` : ''}<button class="btn ghost" data-act="jobAsk" data-v="${esc(g.n)}">Mit Odi besprechen</button>${fb(j)}</div>
           ${g.runs.length > 1 ? `<div class="job-h">Frühere Läufe</div>${g.runs.slice(1, 8).map(o => `<div class="job-o"><b>${esc(jobWhen(o.at))}</b> ${esc(o.summary.slice(0, 200))}${o.summary.length > 200 ? ' …' : ''}${o.labels.length ? `<small>${o.labels.length} ${o.labels.length === 1 ? 'Änderung' : 'Änderungen'}</small>` : ''}</div>`).join('')}` : ''}</div></details>`; }).join('')}</section>`;
 }
 function jobAct(act, b) {
+  if (act === 'askgo') { const i = $('askIn'), v = i ? i.value.trim() : ''; TAB = 'chat'; try { sessionStorage.setItem(K + '-tab', 'chat'); } catch (e) { /* egal */ } render(); scrollTo(0, 0); if (b.dataset.v === 'mic') { const m = document.querySelector('[data-act=cmic]'); if (m) m.click(); } else if (v) { unlockTts(); sendChat(v); } return true; }
+  if (act === 'cgpt') { const i = $('chatIn'), q = (i && i.value.trim()) || (CHAT.filter(m => m.role === 'user').slice(-1)[0] || {}).text || ''; try { navigator.clipboard && q && navigator.clipboard.writeText(q); } catch (e) { /* egal */ } const w = window.open('https://chatgpt.com/' + (q ? '?q=' + encodeURIComponent(q) : ''), '_blank', 'noopener'); toast(w ? 'ChatGPT geöffnet – Frage ist eingefügt bzw. in der Zwischenablage.' : 'Frage kopiert – bitte chatgpt.com öffnen und einfügen.'); return true; }
+  if (act === 'rtView') { rtView(b.dataset.id); return true; }
   if (act === 'jobOpen') { JOBOPEN = b.dataset.v; render(); const d = document.querySelector('details.job[open]'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
   if (act === 'jobAsk') {
     const g = (S.jobLog || []).filter(j => jobName(j) === b.dataset.v).sort((a, c) => String(c.at).localeCompare(String(a.at)))[0]; if (!g) return true;
@@ -264,21 +271,15 @@ function jobAct(act, b) {
 }
 function viewRoutines() {
   const t = H.today();
-  const cl = S.routines.filter(r => r.claude);
-  let h = (typeof agentsCard === 'function' ? agentsCard() : '') + (!cl.length ? '' : `<section class="card wide"><h2>Geplante Claude-Aufgaben<small>laufen automatisch</small></h2>
-    <div class="hint">Claude führt diese Aufgaben zu den genannten Zeiten selbst aus und schickt dir das Ergebnis. Die App erinnert dich danach, es zu lesen und umzusetzen.</div>
-    ${cl.map(r => {
-      const nx = H.nextOcc(r, H.add(t, -1));
-      const j = jobsFor(r)[0];
-      return routineRow(r, t) + `<div class="cinfo"><span>Ergebnis: ${esc(r.claude.out)}</span><span>Nächster Lauf: ${nx ? rel(nx, t) : '—'}</span></div>`
-        + (j ? `<button class="cres" data-act="jobOpen" data-v="${esc(jobName(j))}"><b>Zuletzt ${esc(jobWhen(j.at))}:</b> ${esc(j.summary.slice(0, 160))}${j.summary.length > 160 ? ' …' : ''}<span>Ergebnis ansehen ›</span></button>` : '<div class="cres none">Noch kein Ergebnis eingegangen.</div>');
-    }).join('') || '<div class="empty">Keine.</div>'}</section>`);
-  h += jobsCard();
+  const dueL = dueRoutines(t);
+  let h = `<section class="card wide"><h2>Heute fällig<small>${dueL.length}</small></h2>${dueL.map(r => routineRow(r, t)).join('') || '<div class="empty">Nichts fällig. Alles abgehakt.</div>'}</section>`;
+  h += autoCard();
   const grp = [['daily', 'Täglich'], ['weekly', 'Wöchentlich'], ['monthly', 'Monatlich']];
   h += grp.map(([f, l]) => {
     const rs = S.routines.filter(r => r.freq === f && !r.claude);
     return `<section class="card"><h2>${l}<small>${rs.length}</small></h2>${rs.map(r => routineRow(r, t)).join('') || '<div class="empty">Keine.</div>'}<div class="btns"><button class="btn ghost" data-act="rnew" data-v="${f}">+ ${l.replace('lich', 'liche')} Routine</button></div></section>`;
   }).join('');
+  h += (typeof agentsCard === 'function' ? agentsCard() : '') + jobsCard();
   h += `<section class="card wide"><h2>So funktioniert's</h2><div class="hint">Abhaken, wenn erledigt – die Aufgabe kommt beim nächsten Termin automatisch wieder. Tippe auf einen Eintrag, um Rhythmus, Uhrzeit oder Notiz zu ändern. Verpasste Termine bleiben als „überfällig“ stehen, bis du sie abhakst.</div></section>`;
   return h;
 }
@@ -319,13 +320,15 @@ function render() {
   $('nav').innerHTML = TABS.map(([id, l]) => `<button class="${TAB === id ? 'on' : ''}" data-act="tab" data-v="${id}" ${TAB === id ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>${l}${(id === 'today' || id === 'routines') && nd ? `<span class="badge">${nd}</span>` : ''}</button>`).join('');
   document.querySelector('.top [data-v=settings]').classList.toggle('on', TAB === 'settings');
   let h;
-  if (TAB === 'today') h = viewToday();
+  if (TAB === 'today') h = askBar() + viewToday();
   else if (TAB === 'routines') h = viewRoutines();
   else if (TAB === 'life') h = typeof lifeView === 'function' ? lifeView() : '';
   else if (TAB === 'cal') h = typeof calView === 'function' ? calView() : '';
   else if (TAB === 'settings') h = viewSettings();
+  else if (TAB === 'startup') h = startupView();
+  else if (TAB === 'learn') h = learnView();
   else if (TAB === 'chat') h = typeof viewChat === 'function' ? viewChat() : '';
-  else h = (TAB === 'money' && typeof finView === 'function' ? finView() : '') + (TAB === 'money' && typeof radarCard === 'function' ? radarCard() : '') + (TAB === 'health' && typeof healthView === 'function' ? healthView() : '') + (TAB === 'work' && typeof workView === 'function' ? workView() : '') + (TAB === 'work' && typeof workCard === 'function' ? workCard() : '') + (TAB === 'research' && typeof researchView === 'function' ? researchView() : '') + (TAB === 'files' ? upCard() : '') + (TAB === 'files' && typeof brainView === 'function' ? brainView() : '') + (TAB === 'files' && typeof promptCard === 'function' ? promptCard() : '') + (TAB === 'files' && typeof ttCard === 'function' ? ttCard() : '') + (TAB === 'files' && typeof promoCard === 'function' ? promoCard() : '') + (TAB === 'files' && typeof knowView === 'function' ? knowView() + '<h2 class="sect">Ablage – deine Unterlagen</h2>' : '') + C.filter(c => c.tab === TAB && !(c.hideEmpty && !S.lists[c.k].length)).map(c => listCard(c)).join('') + (typeof docsCard === 'function' && TAB !== 'files' && TAB !== 'research' ? docsCard(TAB) : '');
+  else h = (TAB === 'money' && typeof finView === 'function' ? finView() : '') + (TAB === 'money' && typeof radarCard === 'function' ? radarCard() : '') + (TAB === 'health' && typeof healthView === 'function' ? healthView() : '') + (TAB === 'work' && typeof workView === 'function' ? workView() : '') + (TAB === 'work' && typeof workCard === 'function' ? workCard() : '') + (TAB === 'research' && typeof researchView === 'function' ? researchView() : '') + (TAB === 'files' && typeof lageCard === 'function' ? lageCard() : '') + (TAB === 'files' ? upCard() : '') + (TAB === 'files' && typeof brainView === 'function' ? brainView() : '') + (TAB === 'files' && typeof promptCard === 'function' ? promptCard() : '') + (TAB === 'files' && typeof ttCard === 'function' ? ttCard() : '') + (TAB === 'files' && typeof promoCard === 'function' ? promoCard() : '') + (TAB === 'files' && typeof knowView === 'function' ? knowView() + '<h2 class="sect">Ablage – deine Unterlagen</h2>' : '') + C.filter(c => c.tab === TAB && !(c.hideEmpty && !S.lists[c.k].length)).map(c => listCard(c)).join('') + (typeof docsCard === 'function' && TAB !== 'files' && TAB !== 'research' ? docsCard(TAB) : '');
   $('body').innerHTML = h;
   if (TAB === 'chat' && typeof scrollChat === 'function') scrollChat();
   if (TAB === 'settings') $('theme').value = S.settings.theme;
@@ -534,7 +537,7 @@ document.addEventListener('click', e => {
     case 'export': download('lebenshub-backup-' + t + '.json', 'application/json', JSON.stringify(S, null, 1)); break;
     case 'import': $('importFile').click(); break;
     case 'reset': askConfirm(ART.db ? 'Wirklich alle Hub-Daten löschen – auf allen Geräten? Mach vorher ein Backup.' : 'Wirklich alle Daten auf diesem Gerät löschen? Mach vorher ein Backup.', 'Alles löschen').then(ok => { if (ok) { const st = S.settings; S = seed(); S.settings = st; save('Zurückgesetzt'); } }); break;
-    default: if (jobAct(act, b)) break; if (typeof liveAct === 'function' && liveAct(act, b)) break; if (typeof bankAct === 'function' && bankAct(act, b)) break; if (typeof agentsAct === 'function' && agentsAct(act, b)) break; if (typeof pjAct === 'function' && pjAct(act, b)) break; if (prepAct(act, b)) break; if (typeof workAct === 'function' && workAct(act, b)) break; if (typeof radarAct === 'function' && radarAct(act, b)) break; if (typeof promptAct === 'function' && promptAct(act, b)) break; if (typeof researchAct === 'function' && researchAct(act, b)) break; if (typeof ttAct === 'function' && ttAct(act, b)) break; if (typeof lifeAct === 'function' && lifeAct(act, b)) break; if (typeof calAct === 'function' && calAct(act, b)) break; if (typeof brainAct === 'function' && brainAct(act, b)) break; if (typeof odiOrbAct === 'function' && odiOrbAct(act, b)) break; if (typeof photoAct === 'function' && photoAct(act, b)) break; if (typeof musicAct === 'function' && musicAct(act, b)) break; if (typeof odiAct === 'function' && odiAct(act, b)) break; if (typeof mailAct === 'function' && mailAct(act, b)) break; if (typeof healthAct === 'function' && healthAct(act, b)) break; if (typeof knowAct === 'function' && knowAct(act, b)) break; if (typeof finAct === 'function' && finAct(act, b)) break; if (typeof docAct === 'function' && docAct(act, b)) break; if (typeof chatAct === 'function') chatAct(act, b); break;
+    default: if (jobAct(act, b)) break; if (typeof liveAct === 'function' && liveAct(act, b)) break; if (typeof lageAct === 'function' && lageAct(act, b)) break; if (typeof bankAct === 'function' && bankAct(act, b)) break; if (typeof agentsAct === 'function' && agentsAct(act, b)) break; if (typeof pjAct === 'function' && pjAct(act, b)) break; if (prepAct(act, b)) break; if (typeof workAct === 'function' && workAct(act, b)) break; if (typeof radarAct === 'function' && radarAct(act, b)) break; if (typeof promptAct === 'function' && promptAct(act, b)) break; if (typeof researchAct === 'function' && researchAct(act, b)) break; if (typeof ttAct === 'function' && ttAct(act, b)) break; if (typeof lifeAct === 'function' && lifeAct(act, b)) break; if (typeof calAct === 'function' && calAct(act, b)) break; if (typeof brainAct === 'function' && brainAct(act, b)) break; if (typeof odiOrbAct === 'function' && odiOrbAct(act, b)) break; if (typeof photoAct === 'function' && photoAct(act, b)) break; if (typeof musicAct === 'function' && musicAct(act, b)) break; if (typeof odiAct === 'function' && odiAct(act, b)) break; if (typeof mailAct === 'function' && mailAct(act, b)) break; if (typeof healthAct === 'function' && healthAct(act, b)) break; if (typeof knowAct === 'function' && knowAct(act, b)) break; if (typeof finAct === 'function' && finAct(act, b)) break; if (typeof docAct === 'function' && docAct(act, b)) break; if (typeof chatAct === 'function') chatAct(act, b); break;
     case 'install': if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); } break;
   }
 });
@@ -588,3 +591,4 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.matche
   const fix = root => { if (!root || !root.querySelectorAll) return; root.querySelectorAll('a[href]').forEach(a => { if (!ok.test((a.getAttribute('href') || '').trim())) a.removeAttribute('href'); }); };
   try { new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.tagName === 'A') fix(n.parentNode); else fix(n); } }))).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { /* egal */ }
 })();
+
