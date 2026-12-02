@@ -111,7 +111,7 @@ async function brainGrow(silent) {
     (Array.isArray(out && out.links) ? out.links : []).forEach(l => { if (l && ids.has(l.a) && ids.has(l.b) && l.a !== l.b && !B.links.some(x => (x.a === l.a && x.b === l.b) || (x.a === l.b && x.b === l.a))) { B.links.push({ a: l.a, b: l.b, why: String(l.why || '').slice(0, 120) }); nl++; } });
     (Array.isArray(out && out.insights) ? out.insights : []).forEach(i => { if (i && i.text && !B.insights.some(x => x.text === i.text)) { B.insights.unshift({ id: uid(), text: String(i.text).slice(0, 400), refs: (i.refs || []).filter(r => ids.has(r)), at: new Date().toISOString() }); ni++; } });
     if (Array.isArray(out && out.questions) && out.questions.length) B.questions = out.questions.map(String).slice(0, 6);
-    B.insights = B.insights.slice(0, 60); B.links = B.links.slice(-800); B.grown = new Date().toISOString();
+    B.insights = B.insights.slice(0, 400); B.links = B.links.slice(-4000); B.grown = new Date().toISOString();
     save(silent ? undefined : `Gehirn gewachsen: ${nl} neue Verbindungen, ${ni} Erkenntnisse`);
   } catch (e) { if (!silent) toast(e.message || 'Gehirn konnte nicht wachsen'); } finally { brBusy = false; if (!silent) busy(false); render(); }
 }
