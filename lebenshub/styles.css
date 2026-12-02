@@ -392,3 +392,11 @@ dialog{background:#f7fbf9!important}
 /* Live-Lage */
 .lage-run{border-top:1px solid var(--line,#ddd);padding:.5rem 0}.lage-run summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.lage-run summary small{width:100%;opacity:.7}.lage-pc{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}@media(max-width:520px){.lage-pc{grid-template-columns:1fr}}
 .rv{border-top:1px solid var(--bd,#ddd);padding:.4rem 0}.rv summary{cursor:pointer;display:flex;flex-direction:column}.rv summary small{opacity:.7}.rv-read{margin-top:.6rem;padding-top:.4rem;border-top:1px dashed var(--bd,#ddd)}
+
+/* Health-Brücke */
+.br-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.br-cell{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.br-cell small{opacity:.7;font-size:.78em}.br-cell b{font-size:1.25em}.br-cell span{font-size:.82em;opacity:.85}
+.br-cell.good{border-color:#2e9d5b}.br-cell.warn{border-color:#e0a100}.br-cell.bad{border-color:#d0453b}
+.br-today{margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--soft,rgba(127,127,127,.08))}
+ol.steps{padding-left:18px;margin:6px 0}ol.steps li{margin:6px 0}

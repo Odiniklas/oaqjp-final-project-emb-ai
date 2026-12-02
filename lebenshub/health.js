@@ -5,7 +5,7 @@
    Alle Werte sind Orientierung, keine medizinische Diagnose. */
 'use strict';
 const HGOALS = { kcal: 2400, protein: 140, steps: 10000, sleep: 8 };
-const HFIELDS = { sleep: 'Schlaf (h)', hrv: 'HRV (ms)', rhr: 'Ruhepuls', steps: 'Schritte', active: 'Aktiv-kcal', stress: 'Stress (1–100)', spo2: 'SpO₂ (%)', weight: 'Gewicht (kg)' };
+const HFIELDS = { sleep: 'Schlaf (h)', hrv: 'HRV (ms)', rhr: 'Ruhepuls', steps: 'Schritte', active: 'Aktiv-kcal', stress: 'Stress (1–100)', spo2: 'SpO₂ (%)', weight: 'Gewicht (kg)', train: 'Training (Min.)', vo2: 'VO₂max', fat: 'Körperfett (%)', dist: 'Distanz (km)' };
 function hl() {
   if (!S.health) S.health = { days: {}, goals: Object.assign({}, HGOALS) };
   if (!S.health.days) S.health.days = {};
@@ -200,7 +200,25 @@ function parseHealthText(txt, fallbackDate) {
   rng('steps', /schritte[^:\n]*[:=]\s*([\d.,]+)/i, 0, 80000);
   rng('active', /aktiv[^:\n]*[:=]\s*([\d.,]+)/i, 0, 6000);
   rng('weight', /gewicht[^:\n]*[:=]\s*([\d.,]+)/i, 35, 250);
+  let tr = get(/training[^:\n]*[:=]\s*([\d.,]+)/i); if (tr != null) { if (tr > 600) tr /= 60; if (tr >= 0 && tr <= 600) out.train = Math.round(tr); }
+  rng('vo2', /vo2[^:\n]*[:=]\s*([\d.,]+)/i, 15, 90);
+  rng('fat', /k(?:ö|oe)rperfett[^:\n]*[:=]\s*([\d.,]+)/i, 3, 60);
+  let ds = get(/distanz[^:\n]*[:=]\s*([\d.,]+)/i); if (ds != null) { if (ds > 300) ds /= 1000; if (ds >= 0 && ds <= 300) out.dist = Math.round(ds * 10) / 10; }
   return out;
+}
+/* Mehrere Tage in einer Datei (Verlauf/Nachholen): Blöcke je „Datum: JJJJ-MM-TT“ – oder JSON (Liste bzw. {tage:[…]}) */
+const HJSON = { schlaf: 'sleep', sleep: 'sleep', ruhepuls: 'rhr', rhr: 'rhr', hrv: 'hrv', schritte: 'steps', steps: 'steps', aktivenergie: 'active', active: 'active', gewicht: 'weight', weight: 'weight', training: 'train', train: 'train', vo2max: 'vo2', vo2: 'vo2', koerperfett: 'fat', körperfett: 'fat', fat: 'fat', distanz: 'dist', dist: 'dist' };
+const HLABEL = { sleep: 'Schlaf', rhr: 'Ruhepuls', hrv: 'HRV', steps: 'Schritte', active: 'Aktivenergie', weight: 'Gewicht', train: 'Training', vo2: 'VO2max', fat: 'Körperfett', dist: 'Distanz' };
+function parseHealthMulti(txt, fallbackDate) {
+  const t = String(txt || '').trim();
+  if (/^[\[{]/.test(t)) {
+    try {
+      const j = JSON.parse(t), arr = Array.isArray(j) ? j : Array.isArray(j.tage) ? j.tage : Array.isArray(j.days) ? j.days : [j];
+      return arr.map(o => parseHealthText(['Datum: ' + (o.datum || o.date || fallbackDate)].concat(Object.keys(o).filter(k => HJSON[k.toLowerCase()]).map(k => HLABEL[HJSON[k.toLowerCase()]] + ': ' + o[k])).join('\n'), fallbackDate)).filter(v => Object.keys(v).length > 2);
+    } catch (e) { /* kein gültiges JSON – als Text lesen */ }
+  }
+  const blocks = t.split(/(?=datum\s*[:=]\s*\d{4}-\d{2}-\d{2})/i).filter(b => /\d/.test(b));
+  return (blocks.length ? blocks : [t]).map(b => parseHealthText(b, fallbackDate)).filter(v => Object.keys(v).length > 2);
 }
 async function driveHealthImport(manual) {
   const mcp = ART.mcp;
@@ -209,20 +227,19 @@ async function driveHealthImport(manual) {
   try {
     if (manual) toast('Suche neue Apple-Health-Daten in Google Drive …');
     const since = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 19) + 'Z';
-    const r = await mcp.callTool(DRIVE, 'search_files', { query: "title contains 'lebenshub-gesundheit' and trashed = false and modifiedTime > '" + since + "'", orderBy: 'modifiedTime desc', pageSize: 8, excludeContentSnippets: true }, { cache: false });
+    const r = await mcp.callTool(DRIVE, 'search_files', { query: "title contains 'lebenshub-gesundheit' and trashed = false and modifiedTime > '" + since + "'", orderBy: 'modifiedTime desc', pageSize: 12, excludeContentSnippets: true }, { cache: false });
     const files = collect(r.payload != null ? r.payload : r, (o, out) => { const t = o.title || o.name; if (o.id && t && /lebenshub-gesundheit/i.test(t)) out.push({ id: String(o.id), title: String(t), mod: o.modifiedTime || '' }); }, [])
       .filter((f, i, a) => a.findIndex(x => x.id === f.id) === i);
     let n = 0; const labels = [];
-    for (const f of files.slice(0, 8)) {
+    for (const f of files.slice(0, 12)) {
       const fd = (f.title.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || H.today();
       if (H0.imported[f.id] && H0.imported[f.id] === f.mod) continue;
       const c = await mcp.callTool(DRIVE, 'read_file_content', { fileId: f.id }, { cache: false });
       const txt = collect(c, (o, out) => { Object.keys(o).forEach(k => { if (typeof o[k] === 'string' && o[k].length > 5) out.push(o[k]); }); }, []).join('\n');
-      const vals = parseHealthText(txt, fd);
-      if (Object.keys(vals).length > 2) { labels.push(healthTool('set_health_day', vals).label); n++; }
+      parseHealthMulti(txt, fd).slice(0, 120).forEach(vals => { labels.push(healthTool('set_health_day', vals).label); n++; });
       H0.imported[f.id] = f.mod || 'x';
     }
-    S.settings.lastDriveHealth = H.today();
+    S.settings.lastDriveHealth = H.today(); if (n) S.settings.lastHealthSync = new Date().toISOString();
     if (n) { S.jobLog = [{ source: 'Apple Health (Google Drive)', at: new Date().toISOString(), summary: n + ' Tag(e) übernommen', labels }].concat(S.jobLog || []).slice(0, 30); }
     save(n ? 'Apple Health: ' + n + ' Tag(e) übernommen' : (manual ? (files.length ? 'Keine neuen Werte.' : 'Noch keine Datei „lebenshub-gesundheit-…“ in Google Drive gefunden.') : undefined));
   } catch (e) {

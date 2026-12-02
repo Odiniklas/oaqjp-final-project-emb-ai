@@ -290,6 +290,29 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+
+    console.log('14) Health-Brücke (eigener athletedata-Ersatz)');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const multi = parseHealthMulti('Datum: 2026-11-30\nSchlaf: 7,5\nRuhepuls: 57\nHRV: 45\nSchritte: 10.234\nTraining: 40\nGewicht: 74,9\nKörperfett: 18,2\n\nDatum: 2026-12-01\nSchlaf: 405\nSchritte: 6000', H.today());
+        const json = parseHealthMulti('{"tage":[{"datum":"2026-11-29","schlaf":7,"gewicht":75.1,"vo2max":44}]}', H.today());
+        const days = hl().days; S.health.days = {};
+        for (let i = 0; i < 30; i++) { const d = H.add(H.today(), -i); hl().days[d] = { meals: [], sleep: 7 + (i % 3) * 0.3, hrv: 40 + (i % 5), rhr: 58 + (i % 4), steps: 8000 + i * 50, active: 450 + (i % 4) * 60, train: i % 2 ? 30 : 0, weight: 74 + i * 0.03, src: 'Apple Health' }; }
+        hl().days[H.today()].hrv = 30; hl().days[H.today()].rhr = 66;
+        const rd = brReadiness(H.today()), lr = brLoadRatio(H.today()), wt = brWeight(H.today());
+        TAB = 'health'; render();
+        const card = document.querySelector('.br'), txt = card ? card.textContent : '';
+        const dg = hubDigest().gesundheit;
+        return { multi, json, rd, lr, wt, has: !!card, today: /Heute:/.test(txt), txt: txt.slice(0, 300), cells: card ? card.querySelectorAll('.br-cell').length : 0, dg: !!(dg && dg.bereitschaft), w: document.documentElement.scrollWidth <= innerWidth + 1 };
+      });
+      ok(r.multi.length === 2 && r.multi[0].steps === 10234 && r.multi[0].train === 40 && r.multi[0].fat === 18.2 && r.multi[1].sleep === 6.8 && r.json[0].vo2 === 44, 'Import: mehrere Tage, neue Werte und JSON', r.multi.concat(r.json));
+      ok(r.rd && r.rd.v < 55 && /Locker|Erholung/.test(r.rd.verdict), 'Bereitschaft sinkt bei niedriger HRV/hohem Ruhepuls', r.rd);
+      ok(r.lr && r.lr.r > 0.5 && r.lr.r < 2 && r.wt && r.wt.avg > 73 && r.wt.avg < 75, 'Belastung 7↔28 Tage und Gewichtstrend gerechnet', { lr: r.lr, wt: r.wt });
+      ok(r.has && r.cells === 4 && r.today && r.dg && r.w, 'Coach-Karte im Gesundheitsbereich und Kurzfassung für Jobs', r.txt);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
