@@ -154,7 +154,7 @@ function runTool(name, x, turn) {
       return { label: '− Routine: ' + r.n, result: 'gelöscht' };
     }
     case 'store_attachment': {
-      if (!turn.files.length) throw new Error('Keine Datei angehängt');
+      if (!turn || !(turn.files || []).length) throw new Error('Keine Datei angehängt');
       turn.files.forEach(f => { f.area = ['work', 'money', 'health'].includes(x.area) ? x.area : 'work'; f.analysis = { title: x.title, summary: x.summary, facts: [], entries: [], at: new Date().toISOString() }; });
       turn.stored = true;
       return { label: '📎 Abgelegt (' + AREA[turn.files[0].area] + '): ' + x.title, result: 'abgelegt' };

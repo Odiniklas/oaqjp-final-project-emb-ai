@@ -12,6 +12,10 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
 let failed = 0;
+/* Abschnitte filtern: node lebenshub/tests/run.js 35 36   oder   node lebenshub/tests/run.js 30-39 */
+const ONLY = new Set(process.argv.slice(2).flatMap(a => { const m = a.match(/^(\d+)-(\d+)$/); return m ? Array.from({ length: +m[2] - +m[1] + 1 }, (_, i) => +m[1] + i) : [+a]; }).filter(Boolean));
+const T0 = Date.now(), TIMES = []; let secAt = Date.now(), secN = null;
+const sec = n => { if (secN != null && (!ONLY.size || ONLY.has(secN))) TIMES.push([secN, Date.now() - secAt]); secN = n; secAt = Date.now(); return !ONLY.size || ONLY.has(n); };
 const ok = (cond, name, info) => { console.log((cond ? '  ✓ ' : '  ✗ ') + name + (cond || info === undefined ? '' : '  → ' + JSON.stringify(info))); if (!cond) failed++; };
 
 async function page(browser, url, seed, extra) {
@@ -29,8 +33,8 @@ async function page(browser, url, seed, extra) {
   const url = 'http://localhost:' + server.address().port + '/';
   const browser = await chromium.launch();
   try {
+    if (sec(1)) {
     console.log('1) Alle Bereiche rendern ohne Fehler und ohne seitliches Scrollen');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const tabs = await p.evaluate(() => TABS.map(t => t[0]).concat(['settings']));
       for (const t of tabs) {
@@ -41,8 +45,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(2)) {
     console.log('2) Rechenlogik');
-    {
       const { p, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => { const T = lifeTotals(), R = pensCalc(); return { month: T.month, save: T.save, pay: T.pay, n: T.n, rente: R && Math.round(R.total), ep: R && R.ep, fin: finTotals().total }; });
       ok(Math.abs(r.month - 605) < 0.01, 'Fixkosten/Monat ohne Gehaltsabzug, Sparen und Angebote (600 + 60/12)', r);
@@ -52,8 +56,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(3)) {
     console.log('3) Odi: Werkzeugauswahl und Sprachbefehle');
-    {
       const { p, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => ({ all: tools().length, picked: pickTools('Trag mir morgen 10 Uhr Physio ein', 20, false).length, nav: odiCommand('öffne Finanzen'), stop: odiCommand('stopp') }));
       ok(r.picked > 0 && r.picked <= 20, 'höchstens 20 Werkzeuge pro Anfrage (Grenze der Plattform)', r);
@@ -62,8 +66,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(4)) {
     console.log('4) Getrennte Speicherung: Wissen und Gehirn in eigenen Dokumenten');
-    {
       const { p, ctx } = await page(browser, url, FIX);
       await p.waitForTimeout(1500);
       const r = await p.evaluate(() => ({ hubKnow: 'know' in (__store['hub/state'].state || {}), hubBrain: 'brain' in (__store['hub/state'].state || {}), partKnow: __store['parts/know'] && __store['parts/know'].data.length, partBrain: __store['parts/brain'] && __store['parts/brain'].data.links.length, inApp: S.know.length }));
@@ -76,8 +80,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(5)) {
     console.log('5) Inbox-Jobs werden übernommen und gelöscht');
-    {
       const job = { source: 'Test-Job', at: '2026-11-20T10:00:00Z', summary: 'Test', actions: [{ tool: 'add_entry', list: 'n', title: 'Aus dem Job', note: 'x', date: '' }] };
       const { p, ctx } = await page(browser, url, FIX, 'window.__store["inbox/test1"]=' + JSON.stringify(job) + ';');
       await p.waitForTimeout(1500);
@@ -86,8 +90,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(6)) {
     console.log('6) Prompt-Bibliothek');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => { TAB = 'files'; render(); const closed = !!document.querySelector('.prompts [data-act=prOpen][data-n="1"]');
         PROPEN = true; render(); const rows = document.querySelectorAll('.prompts .row').length;
@@ -105,8 +109,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(7)) {
     console.log('7) Promotion-Forschungsstand und Job-Feedback');
-    {
       const fx = JSON.parse(JSON.stringify(FIX));
       fx.know.push({ id: 'k9', title: 'Testpaper Dispatch', kind: 'Paper', url: '', source: 'Test', summary: '', points: [], tags: ['Promotion', 'AP3'], status: 'Zu lesen', added: '2026-11-20' });
       fx.jobLog = [{ source: 'Wissensagent', at: '2026-11-20T08:00:00Z', summary: 'Test', labels: [] }];
@@ -120,8 +124,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(8)) {
     console.log('8) Arbeitskontexte & Hightech, Gehirn-Erkenntnisse');
-    {
       const fx = JSON.parse(JSON.stringify(FIX));
       fx.lists.a = [{ id: 'a1', n: 'MOSB-Billing', t: '', d: '', s: 0 }];
       fx.know.push({ id: 'h1', title: 'Hightech-Idee · Testprüfung', kind: 'Idee', url: '', source: 'Test', summary: 'Synthetische Idee', points: ['P1'], tags: ['Arbeit', 'Hightech-Idee', 'MOSB'], status: 'Gelesen', added: '2026-11-21' });
@@ -142,8 +146,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(9)) {
     console.log('9) Aktienradar-Ampel in den Finanzen');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => { TAB = 'money'; render(); const empty = !!document.querySelector('.radar');
         const res = runTool('set_radar', { asOf: '2026-11-20', items: [{ name: 'Testaktie A', ticker: 'TA', cat: 'kaufen', val: 'günstig', price: 100, cur: 'EUR', zoneLo: 90, zoneHi: 102, target: 130, pe: 'KGV 12' }, { name: 'Testaktie B', cat: 'nein', val: 'teuer', price: 50, cur: 'USD' }, { name: 'Testaktie C', cat: 'warten', val: 'fair', price: 80, zoneHi: 70, cur: 'EUR' }, { name: 'X', cat: 'unsinn' }] });
@@ -157,8 +161,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(10)) {
     console.log('10) Odi: Wissenssuche, Gedächtnis, Sprache');
-    {
       const fx = JSON.parse(JSON.stringify(FIX));
       fx.know.push({ id: 'kh', title: 'Heideck · Speicherauslegung und Betreibermodelle', kind: 'Notiz', url: 'https://example.org/doc', source: 'Test', summary: 'Gemeinsamer Speicher 200–300 kWh technisch sinnvoll; Mehrzweckspeicher 1 MW kostet 530–770 Tsd. Euro.', points: ['Energiemanagement-Dienst zuerst'], tags: ['Heideck', 'BESS'], status: 'Gelesen', added: '2026-11-21' },
         { id: 'km', title: 'Mikroökonomie – Zusammenfassung', kind: 'Notiz', url: '', source: 'Uni', summary: 'Angebot, Nachfrage, Preisbildung.', points: [], tags: ['Uni'], status: 'Gelesen', added: '2020-01-01' });
@@ -210,8 +214,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.filter(e => !/Vorlesen|speech/i.test(e)).length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(11)) {
     console.log('11) Girokonto: Sparkassen-CSV-Import ohne sensible Daten');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(async () => {
         const head = '"Auftragskonto";"Buchungstag";"Valutadatum";"Buchungstext";"Verwendungszweck";"Glaeubiger ID";"Mandatsreferenz";"Kundenreferenz (End-to-End)";"Sammlerreferenz";"Lastschrift Ursprungsbetrag";"Auslagenersatz Ruecklastschrift";"Beguenstigter/Zahlungspflichtiger";"Kontonummer/IBAN";"BIC (SWIFT-Code)";"Betrag";"Waehrung";"Info"';
@@ -246,8 +250,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(12)) {
     console.log('12) Live-Lage (eigenes Grok)');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(async () => {
         TAB = 'files'; render();
@@ -268,8 +272,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(13)) {
     console.log('13) Wissen auffrischen und Muster');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const K = know();
@@ -291,8 +295,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(14)) {
     console.log('14) Health-Brücke (eigener athletedata-Ersatz)');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const multi = parseHealthMulti('Datum: 2026-11-30\nSchlaf: 7,5\nRuhepuls: 57\nHRV: 45\nSchritte: 10.234\nTraining: 40\nGewicht: 74,9\nKörperfett: 18,2\n\nDatum: 2026-12-01\nSchlaf: 405\nSchritte: 6000', H.today());
@@ -313,8 +317,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(15)) {
     console.log('15) Ausbaustufe 1: Aufräumen, Woche, Sicherung, Board, Gehirn, Agenten, Prüfung, Millionen');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today(); S.lists.n = [];
@@ -342,8 +346,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(16)) {
     console.log('16) Ausbaustufe 2: Fokus, Stundenkonto, Dubletten, Nachfassen, Schnellerfassung, Tagesabschluss');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today();
@@ -364,8 +368,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(17)) {
     console.log('17) Ausbaustufe 3: Werkzeuge, Hub-Sicht, Tagesplan, Karten ausblenden, Prüfung abschließen');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today();
@@ -389,8 +393,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(18)) {
     console.log('18) Ausbaustufe 4: Gespräch, Geschichten, Gehalt, Netzwerk, Absagen, Fristen, Direktkontakte, CSV');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today();
@@ -411,8 +415,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(19)) {
     console.log('19) Ausbaustufe 5: Training buchen, Laufplan, Hand, Gewicht, Eiweiß, Bettzeit, Wochenbericht');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today(); S.health = { days: {} };
@@ -431,8 +435,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(20)) {
     console.log('20) Ausbaustufe 6: Gate, Meilenstein, Themen, Entscheidungen, Exposé, Rechner, Discovery, Vorlaufkosten');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today();
@@ -453,8 +457,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(21)) {
     console.log('21) Ausbaustufe 7: Odi-Kurzbefehle, Wissens-Qualität, Gedächtnis, Integrität, Export, Neu seit Besuch');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today();
@@ -476,8 +480,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(22)) {
     console.log('22) Ausbaustufe 8: Finanz-Gesundheit, Klumpen, Steuer, Kündigung, Geschenke, Fixkosten, Sparrate');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today();
@@ -497,8 +501,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(23)) {
     console.log('23) Ausbaustufe 9: Rückgängig, Morgen vorbereiten, Karteikarten, Erledigt-Kalender, Energie, Fokus-Modus, Monatsrückblick');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(async () => {
         const t = H.today();
@@ -524,8 +528,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(24)) {
     console.log('24) Ausbaustufe 10: Karten-Budget, Nutzung, Diagnose, Neuigkeiten, Datenschutz-Wächter, Selbsttest, Großschrift, Werkzeuge, Vorlesen');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today();
@@ -550,8 +554,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(25)) {
     console.log('25) Ausbaustufe 11: Prüfungs-Endspurt – Ampel, Plan, Timer, Probeklausur, Checkliste, Wochenbericht');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today(), E = bxExam(); E.date = H.add(t, 6); E.result = undefined; E.comp = {}; S.settings.newsSeen = 'r10';
@@ -571,8 +575,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(26)) {
     console.log('26) Ausbaustufe 12: Feiertage, nächster Termin, freie Fenster, Auslastung, Konflikte, Fokusblöcke, Geburtstage, Urlaub, Brückentage');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today(), tm = H.add(t, 1);
@@ -597,8 +601,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(27)) {
     console.log('27) Ausbaustufe 13: Anschreiben, Nachbereitung, Statistik, Karriere-Matrix, Gehalt, Checklisten, Fragenbank, Erfolgs-Log');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today();
@@ -618,8 +622,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(28)) {
     console.log('28) Ausbaustufe 14: Wasser, Hand-Reha, Körper-Woche, Eiweiß, Schlaf, Mobility, Vorsorge, Gewichts-Trend, Coach-Check');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today(); S.settings.handOk = false;
@@ -640,8 +644,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(29)) {
     console.log('29) Ausbaustufe 15: Odi – Leitplanken, Länge, Bereiche, Übernehmen, Nachfragen, Suche, Export');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const sys = sysText(), rules = /Leitplanken des Nutzers/.test(sys) && /Mails nur als Entwurf/.test(sys);
@@ -661,8 +665,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(30)) {
     console.log('30) Ausbaustufe 16: Annahmen, Leitfaden, ICE, Konflikt-Check, Lean Canvas, Pitch, Abbruch-Kriterien, Risiken, Retro');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         S.lists.u = [{ id: 'i1', n: 'Lastgang-Check', s: 0 }, { id: 'i2', n: 'Andere Idee', s: 1 }]; save(); TAB = 'startup'; render();
@@ -681,8 +685,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(31)) {
     console.log('31) Ausbaustufe 17: Vermögensverlauf, Kategorien, versteckte Abos, Sparrate, Notfall-Ordner, Bargeld, Aktienquote, Freistellung, Tagesbudget, Bericht');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const m = i => b17Month(i);
@@ -706,8 +710,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(32)) {
     console.log('32) Ausbaustufe 18: Haushalt, Menschen, Einkauf, Essensplan, Erlebnisse, Saison, Käufe, Verliehen, Wochenende, Werkzeuge');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today(); S.settings.houseDone = 0; save(); TAB = 'life'; render();
@@ -727,8 +731,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(33)) {
     console.log('33) Ausbaustufe 19: Morgen/Abend-Ritual, Wochen-Review, Routinen-Quote, Wiedervorlage, Automatik, Routine-Retter');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today();
@@ -749,8 +753,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(34)) {
     console.log('34) Ausbaustufe 20: oberes Budget, Zwischenspeicher, Profile, Funktionen finden, Technik, Offline, Neuigkeiten');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         const t = H.today(); S.settings.newsSeen = ''; S.settings.maxTop = 2; S.settings.maxCards = 6; S.settings.hideCards = [];
@@ -770,8 +774,8 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    if (sec(35)) {
     console.log('35) Code-Hygiene: globale Namen, alle Karten leer/voll, doppelte IDs, Daten-Doktor');
-    {
       const files = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/src="([\w.]+\.js)"/g).map(x => x.slice(5, -1));
       const seen = {}, dups = [];
       for (const f of files) { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of src.matchAll(/^(?:async\s+)?function\s+([\w$]+)|^(?:const|let|var)\s+([\w$]+)\s*=/gm)) { const n = m[1] || m[2]; if (seen[n] && seen[n] !== f) dups.push(n + ' (' + seen[n] + ' / ' + f + ')'); else seen[n] = f; } }
@@ -814,8 +818,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(36)) {
     console.log('36) Design-System: Tokens, Kontrast hell/dunkel, Akzentfarben, Druckansicht');
-    {
       const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
       const used = new Set([...css.matchAll(/var\(--([\w-]+)/g)].map(m => m[1])), def = new Set([...css.matchAll(/--([\w-]+):/g)].map(m => m[1]).concat(['c', 'c2']));
       ok([...used].every(t => def.has(t)), 'jedes benutzte CSS-Token ist definiert', [...used].filter(t => !def.has(t)));
@@ -848,8 +852,8 @@ async function page(browser, url, seed, extra) {
       }
     }
 
+    if (sec(37)) {
     console.log('37) Barrierefreiheit: Tastatur, Dialognamen, Seitentitel, Sprungmarke, axe-core (falls installiert)');
-    {
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         TAB = 'files'; render(); const n = document.querySelector('.br-n[tabindex]');
@@ -876,8 +880,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(38)) {
     console.log('38) Leistung: Routinen-Zwischenspeicher, Budget je Bereich, Messkarte, Service-Worker-Liste');
-    {
       const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
       const scripts = html.match(/src="([\w./-]+\.js)"/g).map(x => x.slice(5, -1)), missing = scripts.filter(s => !sw.includes("'" + s + "'"));
       ok(missing.length === 0, 'jedes Skript steht in der Offline-Liste des Service Workers', missing);
@@ -903,8 +907,8 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(39)) {
     console.log('39) Datenrobustheit: Schema, Migration, Import-Prüfung, Schnappschuss, Jahres-Tippfehler');
-    {
       const bad = JSON.parse(JSON.stringify(FIX)); bad.wins = 'kaputt'; bad.shop = { a: 1 }; bad.settings.hideCards = ['autoCard']; delete bad.sv;
       const { p, errs, ctx } = await page(browser, url, bad);
       const r = await p.evaluate(() => {
@@ -929,7 +933,72 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(40)) {
+      console.log('40) Termin-Logik als Unit-Test (ohne Browser): täglich, wöchentlich, monatlich, Intervalle, ungültig');
+      const vm = require('vm'), box = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'sched.js'), 'utf8'), { self: box, Date, Math, parseInt, Number, String, WeakMap, Map, Object });
+      const L = box.LH;
+      ok(L.isOcc({ freq: 'daily', start: '2026-12-01' }, '2026-12-04') && !L.isOcc({ freq: 'daily', every: 2, start: '2026-12-01' }, '2026-12-04'), 'täglich und alle 2 Tage');
+      ok(L.isOcc({ freq: 'weekly', wd: '5' }, '2026-12-04') && !L.isOcc({ freq: 'weekly', wd: '1' }, '2026-12-04'), 'wöchentlich am Freitag (04.12.2026)');
+      ok(L.isOcc({ freq: 'weekly', wd: '5', every: 2, start: '2026-11-20' }, '2026-12-04') && !L.isOcc({ freq: 'weekly', wd: '5', every: 2, start: '2026-11-27' }, '2026-12-04'), 'alle 2 Wochen ab Startdatum');
+      ok(L.isOcc({ freq: 'monthly', md: '31' }, '2027-02-28') && L.isOcc({ freq: 'monthly', md: '31' }, '2026-12-31'), 'monatlich am 31. = letzter Tag im Februar');
+      ok(L.isOcc({ freq: 'monthly', md: '4', every: 3, start: '2026-09-04' }, '2026-12-04') && !L.isOcc({ freq: 'monthly', md: '4', every: 3, start: '2026-10-04' }, '2026-12-04'), 'quartalsweise ab Startmonat');
+      const st = L.state({ freq: 'weekly', wd: '1', last: '2026-11-30' }, '2026-12-04'), st2 = L.state({ freq: 'weekly', wd: '1' }, '2026-12-04');
+      ok(!st.due && st.next === '2026-12-07' && st2.due && st2.overdue && st2.cur === '2026-11-30', 'Zustand: erledigt → nächster Montag, offen → überfällig seit Montag', { st, st2 });
+      ok(L.state({ freq: 'weekly' }, '2026-12-04').cur === null && L.state({ freq: 'quatsch' }, '2026-12-04').next === null, 'ungültige Routinen liefern sofort null');
+      ok(L.add('2026-12-31', 1) === '2027-01-01' && L.diff('2026-03-28', '2026-03-30') === 2 && L.add('2026-10-24', 2) === '2026-10-26', 'Datumsrechnung über Jahreswechsel und Zeitumstellung');
+    }
+
+    if (sec(41)) {
+      console.log('41) Werkzeug-Verträge: Schemas gültig, Namen eindeutig, jedes Werkzeug antwortet ohne Absturz');
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(async () => {
+        const T = tools(), names = T.map(t => t.name), dup = names.filter((n, i) => names.indexOf(n) !== i), badSchema = [], crash = [], unknown = [], noLabel = [];
+        const sample = (sch) => { const o = {}; const P = (sch && sch.properties) || {}; for (const k of (sch && sch.required) || []) { const t = (P[k] || {}).type, e = (P[k] || {}).enum; o[k] = e ? e[0] : t === 'number' || t === 'integer' ? 1 : t === 'boolean' ? true : t === 'array' ? [] : t === 'object' ? {} : (k === 'list' ? 'n' : k === 'date' ? H.today() : 'Test'); } return o; };
+        for (const t of T) {
+          const s = t.input_schema; if (!/^[a-zA-Z0-9_-]{1,64}$/.test(t.name) || !t.description || !s || s.type !== 'object' || ((s.required || []).some(k => !(s.properties || {})[k]))) badSchema.push(t.name);
+          if (/^(send_|delete_|remove_|reset|wipe|clear_all)/.test(t.name)) continue;
+          try { const out = await guardedTool(t.name, sample(s), { files: [] }); if (MAIL_NAMES.includes(t.name)) continue; if (!out || typeof out.label !== 'string') noLabel.push(t.name); }
+          catch (e) { if (/Unbekanntes Werkzeug/.test(e.message)) unknown.push(t.name); else if (e instanceof TypeError || e instanceof ReferenceError) crash.push(t.name + ': ' + e.message); }
+        }
+        return { n: T.length, dup, badSchema, crash, unknown, noLabel };
+      });
+      ok(r.n >= 40 && r.dup.length === 0, r.n + ' Werkzeuge, alle Namen eindeutig', r.dup);
+      ok(r.badSchema.length === 0, 'alle Schemas gültig (Objekt, Pflichtfelder definiert)', r.badSchema);
+      ok(r.unknown.length === 0, 'jedes angebotene Werkzeug hat eine Umsetzung', r.unknown);
+      ok(r.crash.length === 0, 'kein Werkzeug stürzt mit Minimal-Eingaben ab (Fehler nur als Meldung)', r.crash.slice(0, 6));
+      ok(r.noLabel.length === 0, 'jedes Werkzeug liefert {label, result}', r.noLabel.slice(0, 6));
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
+
+    if (sec(42)) {
+      console.log('42) Knopf-Fuzz: jeden harmlosen Knopf in jedem Bereich drücken – keine Abstürze');
+      const { p, errs, ctx } = await page(browser, url, FIX, 'window.print = () => {}; window.open = () => null;');
+      const r = await p.evaluate(async () => {
+        const SKIP = /del|rm|remove|reset|wipe|clear|restore|import|export|download|dl|ics|backup|drive|mail|send|fetch|live|sync|go$|ask|cgpt|voice|mic|tts|read|speak|print|logout|hdrive|upload|dadd|file|pick|share|copy|Rep$|Bench|Prof|Fix|Drop/i;
+        const tabs = TABS.map(x => x[0]).concat(['settings']); let clicked = 0; const thrown = [];
+        for (const t of tabs) {
+          TAB = t; render();
+          const acts = [...new Set([...document.querySelectorAll('button[data-act]')].map(b => b.dataset.act + '|' + (b.dataset.v || '') + '|' + (b.dataset.id || '')))].slice(0, 80);
+          for (const key of acts) {
+            const [a, v, id] = key.split('|'); if (SKIP.test(a)) continue;
+            TAB = t; render();
+            const b = document.querySelector(`button[data-act="${a}"]${v ? `[data-v="${CSS.escape(v)}"]` : ''}${id ? `[data-id="${CSS.escape(id)}"]` : ''}`); if (!b) continue;
+            try { b.click(); clicked++; } catch (e) { thrown.push(t + ':' + a + ' ' + e.message); }
+            const d = document.getElementById('dlg'); if (d && d.open) d.close();
+          }
+        }
+        await new Promise(r => setTimeout(r, 300));
+        return { clicked, thrown };
+      });
+      ok(r.clicked > 150, r.clicked + ' Knöpfe gedrückt');
+      ok(r.thrown.length === 0 && errs.length === 0, 'keine Ausnahme und kein JavaScript-Fehler', r.thrown.concat(errs).slice(0, 8));
+      await ctx.close();
+    }
+
   } finally { await browser.close(); server.close(); }
+  sec(0); const slow = TIMES.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  console.log('\nDauer ' + Math.round((Date.now() - T0) / 1000) + ' s · langsamste Abschnitte: ' + slow.map(([n, ms]) => n + ') ' + (ms / 1000).toFixed(1) + ' s').join(', ') + (ONLY.size ? ' · nur ' + [...ONLY].join(',') : ''));
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
