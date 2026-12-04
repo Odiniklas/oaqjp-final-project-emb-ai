@@ -4,7 +4,7 @@
    6 Pitch in 60 Sekunden · 7 Abbruch-Kriterien mit Stichtag · 8 Risiko-Register · 9 Monats-Retro · 10 Hypothesen im Wochenbericht
    Daten: S.hyp = [{id,n,kind,st,ev}], it.ice = {i,c,e}, it.cc = [i], S.canvas = {feld: text}, S.pitch = {text, n}, S.kill = [{id,n,by,done}], S.risk = [{id,n,p,i}], S.retro = {<JJJJ-MM>: {a,b,c}} */
 'use strict';
-function b16Chat(t) { TAB = 'chat'; render(); setTimeout(() => { const c = $('chatIn'); if (c) { c.value = t; c.focus(); } }, 50); }
+const b16Chat = hubChat;
 /* ---------- 1 Hypothesen ---------- */
 const B16_KIND = ['Problem', 'Kunde', 'Lösung', 'Zahlungsbereitschaft', 'Kanal'], B16_ST = ['ungetestet', 'bestätigt', 'widerlegt'];
 function b16Hyp() { if (!Array.isArray(S.hyp)) S.hyp = [{ id: uid(), n: 'Mittelständische Betriebe zahlen unnötig hohe Leistungspreise, weil Lastspitzen niemand auswertet.', kind: 'Problem', st: 0, ev: '' }, { id: uid(), n: 'Energieverantwortliche nehmen sich 30 Min. für ein Gespräch über ihren Lastgang.', kind: 'Kunde', st: 0, ev: '' }]; return S.hyp; }

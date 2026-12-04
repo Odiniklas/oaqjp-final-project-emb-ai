@@ -110,7 +110,7 @@ function b4Csv() {
 function b4Act(act, b) {
   const id = b && b.dataset.id, v = b && b.dataset.v;
   switch (act) {
-    case 'b4Copy': { const it = (S.lists.st || []).find(x => x.id === id); if (it) { try { navigator.clipboard.writeText(it.t || it.n).then(() => toast('Kopiert'), () => toast('Kopieren nicht möglich')); } catch (e) { toast('Kopieren nicht möglich'); } } return true; }
+    case 'b4Copy': { const it = (S.lists.st || []).find(x => x.id === id); if (it) { hubCopy(it.t || it.n); } return true; }
     case 'b4Why': { const it = (S.lists.b || []).find(x => x.id === id); if (it) { it.why = v; save('Eingeordnet'); } return true; }
     case 'b4Dir': { b4Direct().n++; save(); return true; }
     case 'b4Fit': b4Fit(); return true;

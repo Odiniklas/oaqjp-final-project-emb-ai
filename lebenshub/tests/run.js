@@ -770,6 +770,50 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('35) Code-Hygiene: globale Namen, alle Karten leer/voll, doppelte IDs, Daten-Doktor');
+    {
+      const files = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/src="([\w.]+\.js)"/g).map(x => x.slice(5, -1));
+      const seen = {}, dups = [];
+      for (const f of files) { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of src.matchAll(/^(?:async\s+)?function\s+([\w$]+)|^(?:const|let|var)\s+([\w$]+)\s*=/gm)) { const n = m[1] || m[2]; if (seen[n] && seen[n] !== f) dups.push(n + ' (' + seen[n] + ' / ' + f + ')'); else seen[n] = f; } }
+      ok(dups.length === 0, 'keine doppelten globalen Namen über ' + files.length + ' Skripte', dups.slice(0, 5));
+      for (const seed of [null, FIX]) {
+        const { p, errs, ctx } = await page(browser, url, seed);
+        const r = await p.evaluate(() => {
+          const bad = [], dead = [], dup = [];
+          for (const t in HUB_CARDS) for (const f of HUB_CARDS[t]) { try { const h = f(); if (h != null && typeof h !== 'string') bad.push(t + ':' + f.name); } catch (e) { bad.push(t + ':' + f.name + ' ' + e.message); } }
+          for (const [n] of B3_CARDS) { let ok2 = false; try { ok2 = typeof eval(n) === 'function'; } catch (e) { /* fehlt */ } if (!ok2) dead.push(n); }
+          for (const t of TABS.map(x => x[0]).concat(['settings'])) { TAB = t; render(); const ids = {}; document.querySelectorAll('[id]').forEach(e => { ids[e.id] = (ids[e.id] || 0) + 1; }); for (const k in ids) if (ids[k] > 1) dup.push(t + ':' + k); }
+          return { bad, dead, dup, n: Object.values(HUB_CARDS).flat().length };
+        });
+        const lbl = seed ? 'voll' : 'leer';
+        ok(r.bad.length === 0 && r.n > 150, 'alle ' + r.n + ' Karten liefern Text ohne Ausnahme (' + lbl + ')', r.bad.slice(0, 5));
+        ok(r.dead.length === 0, 'alle Kartenschalter zeigen auf echte Funktionen (' + lbl + ')', r.dead);
+        ok(r.dup.length === 0, 'keine doppelten Element-IDs (' + lbl + ')', r.dup.slice(0, 5));
+        ok(errs.length === 0, 'keine JavaScript-Fehler (' + lbl + ')', errs.slice(0, 3));
+        await ctx.close();
+      }
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        S.settings.hideCards = ['autoCard']; S.settings.mig21 = 0; b21Migrate();
+        const mig = S.settings.hideCards[0];
+        S.lists.n.push(null, { id: S.lists.n[0].id, t: 'Doppelt' }, { t: 'Ohne ID', d: '31.12.' }, { id: 'x1', t: '  ' });
+        const before = b21Scan().length; const fixed = b21Repair(); const after = b21Scan().length;
+        const ids = new Set(S.lists.n.map(x => x.id));
+        TAB = 'chat'; TAB = 'today'; hubChat('Hallo Odi'); const chatTab = TAB;
+        const rep = b21Report();
+        document.body.insertAdjacentHTML('beforeend', '<input id="zz" data-enter="[data-act=zzGo]"><button data-act="zzGo" id="zzB"></button>');
+        let clicked = 0; $('zzB').addEventListener('click', () => clicked++); $('zz').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        return { mig, before, fixed, after, uniq: ids.size === S.lists.n.length, chatTab, rep: rep.length, leak: /Doppelt|Ohne ID/.test(rep), clicked, mut: getComputedStyle(document.documentElement).getPropertyValue('--mut').trim() !== '' };
+      });
+      ok(r.mig === 'b19AutoCard', 'ausgeblendete „autoCard“ wird auf b19AutoCard migriert', r);
+      ok(r.before >= 4 && r.after === 0 && r.uniq, 'Daten-Doktor findet und repariert kaputte Einträge', r);
+      ok(r.chatTab === 'chat', 'hubChat öffnet den Chat', r);
+      ok(r.rep > 100 && !r.leak, 'Fehlerbericht ohne Listeninhalte', r);
+      ok(r.clicked === 1, 'Enter in data-enter-Feld klickt den Knopf genau einmal', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
+
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

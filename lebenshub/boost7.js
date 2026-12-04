@@ -83,7 +83,7 @@ function b7Act(act, b) {
   const v = b && b.dataset.v;
   switch (act) {
     case 'b7Ask': { const txt = v === 'now' ? b7NowPrompt() : v === 'week' ? 'Plane mit mir die kommende Woche. Hier mein Wochenbericht:\n' + b2WeekText() + '\nSchlage 3 Prioritäten vor (setze sie mit set_priorities, wenn ich zustimme), plane höchstens 4 Std. Gründung und berücksichtige Training und Lernen.' : 'Werte mit mir meinen heutigen Tag aus: Was lief gut, was nehme ich mit? Stell mir 2 kurze Fragen und speichere am Ende eine Zeile mit add_journal.';
-      TAB = 'chat'; render(); setTimeout(() => { const i = $('chatIn'); if (i) { i.value = txt; i.focus(); } }, 50); return true; }
+      hubChat(txt); return true; }
     case 'b7Tags': { const G = b7TagDupes(), map = {}; G.forEach(g => g.slice(1).forEach(t => { map[t] = g[0]; })); let n = 0; know().forEach(k => { const nt = Array.from(new Set((k.tags || []).map(t => map[t] || t))); if (nt.join() !== (k.tags || []).join()) { k.tags = nt; n++; } }); save(n + ' Einträge vereinheitlicht'); return true; }
     case 'b7Md': { const md = b7KnowMd(); if (ART.downloads) artDownload('lebenshub-wissen-' + H.today() + '.md', 'text/markdown', md); else download('lebenshub-wissen-' + H.today() + '.md', 'text/markdown', md); return true; }
   }

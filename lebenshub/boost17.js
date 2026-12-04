@@ -99,7 +99,7 @@ function b17Act(act, b) {
     case 'b17Eq': askText('Ziel-Aktienquote in % (vom Gesamtvermögen)', String(S.settings.eqTarget || 70)).then(x => { const n = parseInt(x, 10); if (n >= 0 && n <= 100) { S.settings.eqTarget = n; save('Zielquote ' + n + ' %'); } }); return true;
     case 'b17FsaAdd': openDlg(`<h3>Freistellungsauftrag</h3><label class="f">Bank (nur Name)<input name="b"></label><label class="f">Betrag €<input name="v" type="number" min="0" max="1000"></label>` + dlgBtns(), (_, f) => { const bn = f.b.value.trim().slice(0, 40); if (bn && /^\d+$/.test(f.v.value)) { S.fsa = S.fsa || {}; S.fsa[bn] = +f.v.value; save(); } }); return true;
     case 'b17FsaDel': if (S.fsa) { delete S.fsa[v]; save(); } return true;
-    case 'b17Rep': TAB = 'chat'; render(); setTimeout(() => { const c = $('chatIn'); if (c) { c.value = b17Report() + '\nWas fällt dir auf? Nenne eine Sache, die ich diesen Monat ändern sollte. Keine Anlageberatung, nur Haushaltsführung.'; c.focus(); } }, 50); return true;
+    case 'b17Rep': hubChat(b17Report() + '\nWas fällt dir auf? Nenne eine Sache, die ich diesen Monat ändern sollte. Keine Anlageberatung, nur Haushaltsführung.'); return true;
   }
   return false;
 }

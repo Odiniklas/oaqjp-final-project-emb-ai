@@ -51,7 +51,7 @@ function odiSettingsCard() {
     <label class="b8-chk"><input type="checkbox" data-act="b15AskTog" ${st.odiAsk ? 'checked' : ''}> Erst fragen, dann ändern</label>
     <label class="f">Leitplanken (eine pro Zeile – gelten in jeder Antwort)<textarea id="b15R" rows="6">${esc(b15Rules())}</textarea></label>
     <div class="btns"><button class="btn ghost" data-act="b15RSave">Leitplanken speichern</button><button class="btn ghost" data-act="b15Sum">Gespräch zusammenfassen</button><button class="btn ghost" data-act="b15Md">Chat als Markdown</button></div>
-    <div class="askbar"><input id="b15S" placeholder="Im Chat suchen …" value="${esc(b15Q)}"><button class="btn ghost" data-act="b15Find">Suchen</button></div>
+    <div class="askbar"><input id="b15S" data-enter='[data-act=b15Find]' placeholder="Im Chat suchen …" value="${esc(b15Q)}"><button class="btn ghost" data-act="b15Find">Suchen</button></div>
     ${b15Q.length > 1 ? (hits.map(m => `<div class="b6-dec-it">${esc(m.text.slice(0, 220))}${m.text.length > 220 ? '…' : ''}<small>${m.role === 'user' ? 'du' : 'Odi'}</small></div>`).join('') || '<div class="hint">Nichts gefunden (nur die letzten 60 Nachrichten auf diesem Gerät).</div>') : ''}</details>`;
 }
 /* ---------- 10 Markdown ---------- */
@@ -68,14 +68,13 @@ function b15Act(act, b) {
     case 'b15Find': { const i = $('b15S'); b15Q = (i && i.value.trim()) || ''; b15Open = true; render(); return true; }
     case 'b15Step': if (m) { S.lists.n.push({ id: uid(), n: m.text.replace(/\*\*/g, '').split('\n').find(x => x.trim()).replace(/^[-•\d.\s]+/, '').slice(0, 120), t: 'aus dem Chat mit Odi', d: '', s: 0 }); save('Als nächster Schritt übernommen'); } return true;
     case 'b15Know': if (m && typeof know === 'function') { know().push({ id: uid(), title: m.text.replace(/\*\*/g, '').split('\n')[0].slice(0, 80), kind: 'Notiz', summary: m.text.slice(0, 4000), tags: ['Odi'], points: [], at: H.today() }); save('Im Wissen abgelegt'); } return true;
-    case 'b15Copy': if (m) (navigator.clipboard ? navigator.clipboard.writeText(m.text) : Promise.reject()).then(() => toast('Kopiert'), () => toast('Kopieren nicht möglich')); return true;
+    case 'b15Copy': if (m) hubCopy(m.text, 'Kopiert'); return true;
     case 'b15Ask': if (v && !chatBusy) sendChat(v); return true;
     case 'b15Sum': if (!chatBusy) sendChat('Fasse unser bisheriges Gespräch in 5 Stichpunkten zusammen (Entscheidungen, offene Punkte, nächste Schritte) und speichere die Zusammenfassung mit add_journal für heute.'); return true;
     case 'b15Md': { const md = b15Md(); if (ART.downloads) artDownload('odi-chat-' + H.today() + '.md', 'text/markdown', md); else download('odi-chat-' + H.today() + '.md', 'text/markdown', md); return true; }
   }
   return false;
 }
-document.addEventListener('keydown', e => { if (e.target && e.target.id === 'b15S' && e.key === 'Enter') { e.preventDefault(); const bt = document.querySelector('[data-act=b15Find]'); if (bt) bt.click(); } });
 HUB_CARDS.chat = (HUB_CARDS.chat || []).concat([odiSettingsCard]);
 HUB_ACTS.push(b15Act);
 B3_CARDS.push(['odiSettingsCard', 'Odi einstellen']);

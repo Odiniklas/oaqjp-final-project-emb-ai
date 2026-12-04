@@ -53,7 +53,7 @@ function b20TabOf(fn) { const T = Object.keys(HUB_CARDS).filter(t => (HUB_CARDS[
 const B20_TABN = { today: 'Heute', cal: 'Kalender', chat: 'Odi', routines: 'Routinen', work: 'Arbeit', startup: 'Startup', learn: 'Lernen', research: 'Forschung', money: 'Finanzen', life: 'Leben', health: 'Gesundheit', files: 'Wissen', settings: 'Einstellungen' };
 function findCard() {
   const hid = new Set(S.settings.hideCards || []), q = b20Q.toLowerCase(), L = q.length > 1 ? B3_CARDS.filter(([f, l]) => l.toLowerCase().includes(q) || f.toLowerCase().includes(q)) : [];
-  return `<section class="card wide b20-find"><h2>Funktionen finden<small>${B3_CARDS.length} Karten</small></h2><div class="askbar"><input id="b20Q" placeholder="z. B. Urlaub, Eiweiß, Pitch …" value="${esc(b20Q)}"><button class="btn ghost" data-act="b20Find">Suchen</button></div>
+  return `<section class="card wide b20-find"><h2>Funktionen finden<small>${B3_CARDS.length} Karten</small></h2><div class="askbar"><input id="b20Q" data-enter='[data-act=b20Find]' placeholder="z. B. Urlaub, Eiweiß, Pitch …" value="${esc(b20Q)}"><button class="btn ghost" data-act="b20Find">Suchen</button></div>
     ${L.map(([f, l]) => { const tb = b20TabOf(f); return `<div class="row"><div class="t">${esc(l)}<small>${esc(B20_TABN[tb] || tb)}${hid.has(f) ? ' · ausgeblendet' : ''}</small></div><button class="chip" data-act="b3Card" data-v="${f}">${hid.has(f) ? 'einblenden' : 'ausblenden'}</button><button class="chip d" data-act="tab" data-v="${tb}">öffnen</button></div>`; }).join('') || (q.length > 1 ? '<div class="hint">Nichts gefunden.</div>' : '')}</section>`;
 }
 /* ---------- 6 Datenmenge + 7 Fehler ---------- */
@@ -89,7 +89,6 @@ function b20Act(act, b) {
   return false;
 }
 document.addEventListener('change', e => { const s = e.target; if (s && s.dataset && s.dataset.act === 'b20MaxTop') { S.settings.maxTop = +s.value; save('Obere Karten: ' + (+s.value === 99 ? 'alle' : s.value)); } });
-document.addEventListener('keydown', e => { if (e.target && e.target.id === 'b20Q' && e.key === 'Enter') { e.preventDefault(); const bt = document.querySelector('[data-act=b20Find]'); if (bt) bt.click(); } });
 /* Was-ist-neu von Stufe 10 nicht doppelt zeigen */
 if (typeof newsCard === 'function') { const i = HUB_CARDS.todayTop.indexOf(newsCard); if (i >= 0) HUB_CARDS.todayTop.splice(i, 1); }
 HUB_CARDS.todayTop.unshift(offlineCard, news20Card);

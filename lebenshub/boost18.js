@@ -29,7 +29,7 @@ function b18Shop() { if (!Array.isArray(S.shop)) S.shop = []; return S.shop; }
 function shopCard() {
   const L = b18Shop(), open = L.filter(x => !x.done);
   return `<section class="card b18-shop"><h2>🛒 Einkaufsliste<small>${open.length} offen</small></h2>${L.map(x => `<label class="b8-chk ${x.done ? 'b18-done' : ''}"><input type="checkbox" data-act="b18ShopT" data-id="${x.id}" ${x.done ? 'checked' : ''}> ${esc(x.n)}</label>`).join('')}
-    <div class="askbar"><input id="b18S" placeholder="z. B. Skyr, Haferflocken"><button class="btn ghost" data-act="b18ShopAdd">+</button></div>${L.some(x => x.done) ? '<div class="btns"><button class="btn ghost" data-act="b18ShopClr">Erledigte entfernen</button><button class="btn ghost" data-act="b18ShopCopy">Liste kopieren</button></div>' : ''}</section>`;
+    <div class="askbar"><input id="b18S" data-enter='[data-act=b18ShopAdd]' placeholder="z. B. Skyr, Haferflocken"><button class="btn ghost" data-act="b18ShopAdd">+</button></div>${L.some(x => x.done) ? '<div class="btns"><button class="btn ghost" data-act="b18ShopClr">Erledigte entfernen</button><button class="btn ghost" data-act="b18ShopCopy">Liste kopieren</button></div>' : ''}</section>`;
 }
 const B18_WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 function mealPlanCard() {
@@ -92,9 +92,9 @@ function b18Act(act, b) {
     case 'b18ShopT': { const x = b18Shop().find(y => y.id === id); if (x) { x.done = !x.done; save(); } return true; }
     case 'b18ShopAdd': { const i = $('b18S'), s = ((i && i.value) || '').trim(); if (s) { b18Tool('add_shopping', { items: s }); save(); setTimeout(() => { const j = $('b18S'); if (j) j.focus(); }, 30); } return true; }
     case 'b18ShopClr': S.shop = b18Shop().filter(x => !x.done); save(); return true;
-    case 'b18ShopCopy': { const s = b18Shop().filter(x => !x.done).map(x => '• ' + x.n).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast('Kopiert'), () => toast('Kopieren nicht möglich')); return true; }
+    case 'b18ShopCopy': { const s = b18Shop().filter(x => !x.done).map(x => '• ' + x.n).join('\n'); hubCopy(s, 'Kopiert'); return true; }
     case 'b18Meal': askText(B18_WD[+v] + ': Abendessen', (S.meals7 || {})[v] || '').then(x => { if (x != null) { S.meals7 = S.meals7 || {}; S.meals7[v] = x.trim().slice(0, 80); save(); } }); return true;
-    case 'b18MealAsk': TAB = 'chat'; render(); setTimeout(() => { const c = $('chatIn'); if (c) { c.value = 'Plane mir 7 einfache, eiweißreiche Abendessen (je ≥ 35 g Eiweiß, ≤ 30 Min.) für meine Ziele (72 kg bis 26.01.). Schreib danach die Zutaten mit add_shopping auf meine Einkaufsliste.'; c.focus(); } }, 50); return true;
+    case 'b18MealAsk': hubChat('Plane mir 7 einfache, eiweißreiche Abendessen (je ≥ 35 g Eiweiß, ≤ 30 Min.) für meine Ziele (72 kg bis 26.01.). Schreib danach die Zutaten mit add_shopping auf meine Einkaufsliste.'); return true;
     case 'b18BDone': { const x = b18Bucket().find(y => y.id === id); if (x) { x.done = t; save('🎉 Erlebt!'); } return true; }
     case 'b18BAdd': openDlg(`<h3>Erlebnis</h3><label class="f">Was?<input name="n" placeholder="z. B. Sonnenaufgang am See"></label><label class="f">Jahreszeit<select name="s"><option>jederzeit</option><option>Frühling</option><option>Sommer</option><option>Herbst</option><option>Winter</option></select></label>` + dlgBtns(), (_, f) => { if (f.n.value.trim()) { b18Bucket().push({ id: uid(), n: f.n.value.trim().slice(0, 120), season: f.s.value, done: '' }); save(); } }); return true;
     case 'b18Seas': S.seas = S.seas || {}; S.seas[v] = new Date().getFullYear(); save('Erledigt'); return true;
@@ -105,7 +105,6 @@ function b18Act(act, b) {
   }
   return false;
 }
-document.addEventListener('keydown', e => { if (e.target && e.target.id === 'b18S' && e.key === 'Enter') { e.preventDefault(); const bt = document.querySelector('[data-act=b18ShopAdd]'); if (bt) bt.click(); } });
 HUB_CARDS.life = (HUB_CARDS.life || []).concat([shopCard, pplCard, mealPlanCard, seasonCard, buysCard, bucketCard, lentCard, houseCard]);
 HUB_CARDS.today.push(pplTodayCard, returnTodayCard, seasonCard, weekendCard);
 HUB_ACTS.push(b18Act); HUB_TOOLS.push(b18Tool);

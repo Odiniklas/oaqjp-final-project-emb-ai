@@ -23,7 +23,7 @@ function quickHealthCard() {
   const t = H.today(), d = hl().days[t] || {}, prot = (d.meals || []).reduce((s, m) => s + (m.p || 0), 0), goalP = (hl().goals && hl().goals.protein) || 150;
   return `<section class="card wide b5-quick"><h2>Schnell erfassen<small>heute</small></h2>
     <div class="b5-row"><span>Training</span><div class="b3-toggles">${B5_TRAIN.map(([n, m]) => `<button class="chip" data-act="b5Tr" data-v="${m}" data-n="${n}">${n} ${m}′</button>`).join('')}</div></div>
-    <div class="b5-row"><span>Gewicht</span><div class="askbar"><input id="b5W" type="number" step="0.1" inputmode="decimal" placeholder="${d.weight ? String(d.weight).replace('.', ',') : 'kg'}"><button class="btn ghost" data-act="b5Wsave">OK</button></div></div>
+    <div class="b5-row"><span>Gewicht</span><div class="askbar"><input id="b5W" data-enter='[data-act=b5Wsave]' type="number" step="0.1" inputmode="decimal" placeholder="${d.weight ? String(d.weight).replace('.', ',') : 'kg'}"><button class="btn ghost" data-act="b5Wsave">OK</button></div></div>
     <div class="b5-row"><span>Eiweiß</span><div><b>${prot} g</b> von ${goalP} g <button class="chip" data-act="b5P">+20 g</button></div></div>
     ${d.train ? `<div class="hint">Heute schon ${d.train} Min. Training gebucht.</div>` : ''}</section>`;
 }
@@ -77,7 +77,6 @@ function b5Act(act, b) {
   }
   return false;
 }
-document.addEventListener('keydown', e => { if (e.target && e.target.id === 'b5W' && e.key === 'Enter') { e.preventDefault(); const bt = document.querySelector('[data-act=b5Wsave]'); if (bt) bt.click(); } });
 HUB_CARDS.health = (HUB_CARDS.health || []).concat([quickHealthCard, coachExtraCard, weightCard]);
 HUB_CARDS.today.push(bedCard);
 HUB_ACTS.push(b5Act);

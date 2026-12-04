@@ -90,7 +90,7 @@ function b14Act(act, b) {
     case 'b14Pro': { const x = B14_PRO[+v]; if (x) { healthTool('add_meal', { description: x[0], protein: x[1], kcal: x[2] }); save('+' + x[1] + ' g Eiweiß'); } return true; }
     case 'b14Mob': { const d = b14D(t), i = +v, M = d.mob || []; d.mob = M.includes(i) ? M.filter(x => x !== i) : M.concat(i); if (d.mob.length === B14_MOB.length) { d.train = (d.train || 0) + 5; } save(d.mob.length === B14_MOB.length ? 'Mobility erledigt (+5 Min.)' : ''); return true; }
     case 'b14PrevSet': { const p = b14Prev().find(x => x.id === b.dataset.id); if (p) openDlg(`<h3>${esc(p.n)}</h3><label class="f">Zuletzt am<input type="date" name="d" value="${p.last}"></label><label class="f">Alle … Monate<input type="number" name="e" value="${p.every}" min="1" max="120"></label>` + dlgBtns(), (_, f) => { if (/^\d{4}-/.test(f.d.value)) p.last = f.d.value; p.every = +f.e.value || p.every; save('Gespeichert'); }); return true; }
-    case 'b14Coach': TAB = 'chat'; render(); setTimeout(() => { const c = $('chatIn'); if (c) { c.value = b14CoachText(); c.focus(); } }, 50); return true;
+    case 'b14Coach': hubChat(b14CoachText()); return true;
   }
   return false;
 }

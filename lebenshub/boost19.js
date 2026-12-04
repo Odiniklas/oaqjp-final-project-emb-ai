@@ -66,7 +66,7 @@ if (typeof hubCards === 'function') {
     try { return o(tab); } finally { S.settings.hideCards = hid; }
   };
 }
-function autoCard() {
+function b19AutoCard() {
   const A = b19Auto(), L = (S.autoLog || []).slice(-5).reverse();
   return `<section class="card b19-auto"><h2>Automatik</h2>
     ${[['energy', 'Energie ≤ 2 → Fokus-Modus einschalten'], ['weekend', 'Wochenende → Arbeits- und Gründungskarten ruhen'], ['evening', 'Ab 21 Uhr → nur Abendkarten']].map(([k, l]) => `<label class="b8-chk"><input type="checkbox" data-act="b19Auto" data-v="${k}" ${A[k] ? 'checked' : ''}> ${l}</label>`).join('')}
@@ -92,8 +92,8 @@ function b19Act(act, b) {
 }
 HUB_CARDS.todayTop.unshift(morningCard, eveningCard);
 HUB_CARDS.today.push(weekReviewCard, waitCard, rescueCard);
-HUB_CARDS.routines = (HUB_CARDS.routines || []).concat([rateCard, autoCard]);
-HUB_CARDS.settings.push(autoCard);
+HUB_CARDS.routines = (HUB_CARDS.routines || []).concat([rateCard, b19AutoCard]);
+HUB_CARDS.settings.push(b19AutoCard);
 HUB_ACTS.push(b19Act);
 if (typeof B9_FOCUS_KEEP !== 'undefined') B9_FOCUS_KEEP.push('morningCard', 'eveningCard', 'rescueCard');
-B3_CARDS.push(['morningCard', 'Startklar (Morgen)'], ['eveningCard', 'Feierabend (Abend)'], ['weekReviewCard', 'Wochen-Review'], ['rateCard', 'Routinen-Quote'], ['waitCard', 'Wiedervorlage'], ['rescueCard', 'Routine-Retter'], ['autoCard', 'Automatik']);
+B3_CARDS.push(['morningCard', 'Startklar (Morgen)'], ['eveningCard', 'Feierabend (Abend)'], ['weekReviewCard', 'Wochen-Review'], ['rateCard', 'Routinen-Quote'], ['waitCard', 'Wiedervorlage'], ['rescueCard', 'Routine-Retter'], ['b19AutoCard', 'Automatik']);

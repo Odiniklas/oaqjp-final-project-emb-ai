@@ -448,14 +448,14 @@ html.b10-big{font-size:118%}
 .b10-news ul{margin:6px 0 6px 18px;padding:0;line-height:1.5}.b10-read,.b10-priv{padding:10px}.b10-priv{padding:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Ausbaustufe 11 */
-.b11-h{font-size:.85rem;margin:12px 0 4px;color:var(--mu,#667)}.b11-l0{border-color:#d9534f!important}.b11-l1{border-color:#e0a800!important}.b11-l2{border-color:#2e7d32!important}
+.b11-h{font-size:.85rem;margin:12px 0 4px;color:var(--mut)}.b11-l0{border-color:#d9534f!important}.b11-l1{border-color:#e0a800!important}.b11-l2{border-color:#2e7d32!important}
 .b11-plan .kv span:first-child{flex:none;min-width:5.5em}.b11-plan .kv span:last-child{text-align:right}.b11-now{font-weight:700}.b11-wdh span:last-child,.b11-leicht span:last-child{color:var(--ac)}.b11-pruefung{font-weight:700}
 .linkbtn{background:none;border:0;padding:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer}
 /* Ausbaustufe 12 */
 .b12-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:90px;align-items:end;margin:6px 0}.b12-bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
-.b12-bar span{display:block;background:color-mix(in srgb,var(--ac) 55%,transparent);border-radius:6px 6px 2px 2px;min-height:3px}.b12-bar.hv span{background:#d9822b}.b12-bar i{font-style:normal;font-size:.72rem;margin-top:4px;color:var(--mu,#667)}
+.b12-bar span{display:block;background:color-mix(in srgb,var(--ac) 55%,transparent);border-radius:6px 6px 2px 2px;min-height:3px}.b12-bar.hv span{background:#d9822b}.b12-bar i{font-style:normal;font-size:.72rem;margin-top:4px;color:var(--mut)}
 /* Ausbaustufe 13 */
-.b13-funnel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:6px 0}.b13-funnel div{border:1px solid var(--bd);border-radius:12px;padding:8px}.b13-funnel b{display:block;font-size:1.3rem}.b13-funnel small{color:var(--mu,#667)}
+.b13-funnel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:6px 0}.b13-funnel div{border:1px solid var(--bd);border-radius:12px;padding:8px}.b13-funnel b{display:block;font-size:1.3rem}.b13-funnel small{color:var(--mut)}
 .b13-mx{overflow-x:auto;margin:6px 0}.b13-mx table{border-collapse:collapse;font-size:.82rem;min-width:100%}.b13-mx th,.b13-mx td{padding:4px;text-align:center;border-bottom:1px solid var(--bd)}.b13-mx td:first-child,.b13-mx th:first-child{text-align:left;position:sticky;left:0;background:var(--card,var(--bg))}.b13-mx .chip{min-width:34px;justify-content:center}
 /* Ausbaustufe 14 */
 .b14-glasses{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.b14-glasses span{height:22px;border-radius:3px 3px 6px 6px;border:2px solid color-mix(in srgb,#2f8fdd 60%,transparent)}.b14-glasses span.on{background:#2f8fdd}
@@ -466,7 +466,7 @@ html.b10-big{font-size:118%}
 /* Ausbaustufe 16 */
 .b16-st1 .t{border-left:3px solid #2e7d32;padding-left:8px}.b16-st2 .t{border-left:3px solid #d9534f;padding-left:8px;opacity:.75}
 .b16-ol{margin:6px 0 6px 20px;padding:0;line-height:1.5}.b16-idea{padding:8px 0;border-bottom:1px solid var(--bd)}.b16-idea .t{margin-bottom:6px}
-.b16-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}.b16-cell{text-align:left;border:1px dashed var(--bd);border-radius:10px;padding:8px;background:none;color:inherit;font:inherit;cursor:pointer;min-height:70px}.b16-cell.on{border-style:solid}.b16-cell b{display:block;font-size:.8rem}.b16-cell span{font-size:.82rem;color:var(--mu,#667)}
+.b16-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}.b16-cell{text-align:left;border:1px dashed var(--bd);border-radius:10px;padding:8px;background:none;color:inherit;font:inherit;cursor:pointer;min-height:70px}.b16-cell.on{border-style:solid}.b16-cell b{display:block;font-size:.8rem}.b16-cell span{font-size:.82rem;color:var(--mut)}
 .b16-pitch textarea{width:100%;box-sizing:border-box}
 /* Ausbaustufe 18 */
 .b18-done{opacity:.55;text-decoration:line-through}

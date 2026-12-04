@@ -75,7 +75,7 @@ function giftCard() {
   const G = b8Gifts(), open = G.filter(g => !g.done).length, dl = bxDays(t, t.slice(0, 4) + '-12-24');
   return `<section class="card b8-gift"><h2>Geschenke<small>${open} offen · noch ${dl} Tage</small></h2>
     ${G.map(g => `<label class="b8-chk"><input type="checkbox" data-act="b8Gift" data-id="${g.id}" ${g.done ? 'checked' : ''}> ${esc(g.n)}</label>`).join('') || '<div class="hint">Noch leer. Nur Rolle + Idee, z. B. „Bruder – Laufgürtel“.</div>'}
-    <div class="askbar"><input id="b8G" placeholder="Für wen – Idee"><button class="btn ghost" data-act="b8GiftAdd">+</button></div></section>`;
+    <div class="askbar"><input id="b8G" data-enter='[data-act=b8GiftAdd]' placeholder="Für wen – Idee"><button class="btn ghost" data-act="b8GiftAdd">+</button></div></section>`;
 }
 /* ---------- 9 Größte Fixkosten ---------- */
 function topCostCard() {
@@ -102,11 +102,10 @@ function b8Act(act, b) {
     case 'b8GiftAdd': { const i = $('b8G'), s = ((i && i.value) || '').trim(); if (s) { b8Tool('add_gift', { text: s }); save('Gespeichert'); } return true; }
     case 'b8Cut': { const I = life().items.map(it => ({ it, m: lifeMonthly(it) })).filter(x => x.m > 0).sort((a, b) => b.m - a.m).slice(0, 5);
       const txt = 'Prüfe meine 5 größten Fixkosten auf Sparpotenzial (Tarifwechsel, Kündigung, Bündeln). Keine Vertragsnummern nötig:\n' + I.map(x => '- ' + x.it.name + (x.it.provider ? ' (' + x.it.provider + ')' : '') + ': ' + Math.round(x.m) + ' €/Monat' + (x.it.notice ? ', Kündigung ' + x.it.notice : '')).join('\n');
-      TAB = 'chat'; render(); setTimeout(() => { const c = $('chatIn'); if (c) { c.value = txt; c.focus(); } }, 50); return true; }
+      hubChat(txt); return true; }
   }
   return false;
 }
-document.addEventListener('keydown', e => { if (e.target && e.target.id === 'b8G' && e.key === 'Enter') { e.preventDefault(); const bt = document.querySelector('[data-act=b8GiftAdd]'); if (bt) bt.click(); } });
 HUB_CARDS.money = (HUB_CARDS.money || []).concat([monthlyFinCard, finHealthCard, riskCard, taxCard]);
 HUB_CARDS.life = (HUB_CARDS.life || []).concat([cancelCard, topCostCard, giftCard]);
 HUB_CARDS.today.push(cancelCard, monthlyFinCard);

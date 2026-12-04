@@ -133,8 +133,8 @@ function b9Act(act, b) {
     case 'b9Keep': { const it = (S.lists[b.dataset.k] || []).find(x => x.id === id); if (it) { if (b.dataset.k === 'u') it.s = 1; else it.d = H.add(t, 3); save('Für diese Woche eingeplant'); } return true; }
     case 'b9Arch': if (bxArchive(b.dataset.k, id)) save('Archiviert'); return true;
     case 'b9Focus': S.settings.focusMode = !S.settings.focusMode; save(S.settings.focusMode ? 'Fokus-Modus an' : 'Fokus-Modus aus'); return true;
-    case 'b9MrCopy': { const s = b9MonthText().text; (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => toast('Kopiert'), () => toast('Kopieren nicht möglich')); return true; }
-    case 'b9MrAsk': { const s = b9MonthText().text + '\nWas lief gut, was ändere ich im neuen Monat? Schlage genau 3 Monatsziele vor.'; TAB = 'chat'; render(); setTimeout(() => { const c = $('chatIn'); if (c) { c.value = s; c.focus(); } }, 50); return true; }
+    case 'b9MrCopy': { const s = b9MonthText().text; hubCopy(s, 'Kopiert'); return true; }
+    case 'b9MrAsk': { const s = b9MonthText().text + '\nWas lief gut, was ändere ich im neuen Monat? Schlage genau 3 Monatsziele vor.'; hubChat(s); return true; }
   }
   return false;
 }

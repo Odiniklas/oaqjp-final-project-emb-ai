@@ -114,7 +114,7 @@ function b12Act(act, b) {
   switch (act) {
     case 'b12Prep': { const rel = (S.lists.n || []).filter(it => it.n && v && v.split(/\s+/).some(w => w.length > 4 && it.n.toLowerCase().includes(w.toLowerCase()))).slice(0, 5).map(it => it.n);
       const txt = 'Bereite mich auf diesen Termin vor: „' + v + '“. ' + (rel.length ? 'Passende Einträge im Hub: ' + rel.join(' · ') + '. ' : '') + 'Gib mir: Ziel des Termins, 3 Fragen, die ich stellen sollte, und was ich mitnehmen muss. Kurz.';
-      TAB = 'chat'; render(); setTimeout(() => { const c = $('chatIn'); if (c) { c.value = txt; c.focus(); } }, 50); return true; }
+      hubChat(txt); return true; }
     case 'b12Ics': { const s = apptIcs(b12Blocks()); if (ART.downloads) artDownload('fokusbloecke-' + H.add(H.today(), 1) + '.ics', 'text/calendar', s); else download('fokusbloecke.ics', 'text/calendar', s); return true; }
     case 'b12BdAdd': openDlg(`<h3>Geburtstag</h3><label class="f">Rolle (kein Name)<input name="n" placeholder="z. B. Mutter"></label><label class="f">Datum<input name="d" type="date"></label>` + dlgBtns(), (_, f) => { const d = f.d.value; if (f.n.value.trim() && /^\d{4}-\d{2}-\d{2}$/.test(d)) { b12Tool('add_birthday', { role: f.n.value, md: d.slice(5) }); save('Gespeichert'); } }); return true;
     case 'b12BdDel': S.bdays = b12Bdays().filter(x => x.id !== id); save(); return true;

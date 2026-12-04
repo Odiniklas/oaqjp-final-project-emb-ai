@@ -96,7 +96,7 @@ function journalCard() {
   const hr = new Date().getHours(), t = H.today(), J = b2Journal();
   if (hr < 18 && !J[t]) return '';
   return `<section class="card b2-journal"><h2>Tagesabschluss<small>${J[t] ? 'notiert' : 'eine Zeile'}${typeof b3Streak === 'function' && b3Streak() > 1 ? ' · ' + b3Streak() + ' Tage in Folge' : ''}</small></h2>
-    ${J[t] ? `<div class="hint">„${esc(J[t])}“</div>` : `<div class="hint">Was hat heute geklappt – oder was nimmst du mit?</div><div class="askbar"><input id="b2Jin" type="text" maxlength="240" placeholder="z. B. Heideck-Rechnung fertig, zu spät ins Bett" autocomplete="off"><button class="btn" data-act="b2Jsave">Speichern</button></div>`}</section>`;
+    ${J[t] ? `<div class="hint">„${esc(J[t])}“</div>` : `<div class="hint">Was hat heute geklappt – oder was nimmst du mit?</div><div class="askbar"><input id="b2Jin" data-enter='[data-act=b2Jsave]' type="text" maxlength="240" placeholder="z. B. Heideck-Rechnung fertig, zu spät ins Bett" autocomplete="off"><button class="btn" data-act="b2Jsave">Speichern</button></div>`}</section>`;
 }
 
 /* ---------- 8 Speicher-Ampel ---------- */
@@ -131,16 +131,15 @@ function b2Act(act, b) {
   switch (act) {
     case 'b2Hr': { const H0 = b2Hours(); H0[t] = Math.max(0, (H0[t] || 0) + (+v || 0)); save(); return true; }
     case 'b2Keep': { S.settings.dupeOk = (S.settings.dupeOk || []).concat([v]).slice(-200); save(); return true; }
-    case 'b2Ask': { TAB = 'chat'; render(); setTimeout(() => { const i = $('chatIn'); if (i) { i.value = v; i.focus(); } }, 50); return true; }
+    case 'b2Ask': { hubChat(v); return true; }
     case 'b2Focus': { openDlg(`<h3>Fokus-Timer</h3><div class="hint">Wie lange?</div><div class="btns"><button class="btn" value="25">25 Min.</button><button class="btn" value="45">45 Min.</button><button class="btn ghost" value="cancel" formnovalidate>Abbrechen</button></div>`, m => { if (+m) { b2Timer = { id, min: +m, end: Date.now() + m * 60000 }; render(); scrollTo(0, 0); setTimeout(b2Tick, 1000); } }); return true; }
     case 'b2Stop': b2Timer = null; render(); return true;
     case 'b2Jsave': { const i = $('b2Jin'), x = i && i.value.trim(); if (x) { b2Journal()[t] = x.slice(0, 240); save('Notiert'); } return true; }
     case 'b2Cv': askText('Link zum Lebenslauf (https://…)', 'https://claude.ai/artifact/…').then(x => { x = (x || '').trim(); if (/^https:\/\//.test(x)) { S.settings.cvUrl = x; save('Gespeichert'); } else if (x) toast('Bitte einen https-Link.'); }); return true;
-    case 'b2WeekTxt': { const txt = b2WeekText(); try { navigator.clipboard.writeText(txt).then(() => toast('Wochenbericht kopiert'), () => openDlg(`<h3>Wochenbericht</h3><textarea rows="12">${esc(txt)}</textarea><div class="btns"><button class="btn" value="ok">Schließen</button></div>`, () => {})); } catch (e) { toast('Kopieren nicht möglich'); } return true; }
+    case 'b2WeekTxt': { const txt = b2WeekText(); hubCopy(txt, 'Wochenbericht kopiert'); return true; }
   }
   return false;
 }
-document.addEventListener('keydown', e => { if (e.target && e.target.id === 'b2Jin' && e.key === 'Enter') { e.preventDefault(); const bt = document.querySelector('[data-act=b2Jsave]'); if (bt) bt.click(); } });
 
 HUB_CARDS.todayTop = [focusCard, prioStrip];
 HUB_CARDS.today.push(journalCard, dupeCard);

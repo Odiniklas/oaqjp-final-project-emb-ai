@@ -4,7 +4,7 @@
    8 Interview-Fragenbank (geübt abhaken) · 9 Probe-Interview mit Odi · 10 Erfolgs-Log („Was habe ich diese Woche geschafft?“)
    Daten: it.deb (Nachbereitung), S.career = {by, opts:[], crit:[{n,w}], sc:{opt:{crit:1–5}}}, S.cchk = {li:[i], doc:[i], q:[i]}, S.wins = [{id,d,text}] */
 'use strict';
-function b13Chat(txt) { TAB = 'chat'; render(); setTimeout(() => { const c = $('chatIn'); if (c) { c.value = txt; c.focus(); } }, 50); }
+const b13Chat = hubChat;
 function b13Chk() { S.cchk = Object.assign({ li: [], doc: [], q: [] }, S.cchk || {}); return S.cchk; }
 /* ---------- 1 Anschreiben ---------- */
 function coverCard() {
@@ -69,10 +69,10 @@ function winsCard() {
   return `<section class="card b13-wins"><h2>Erfolgs-Log<small>${W.length} gesamt · ${thisWk.length} diese Woche</small></h2>
     ${fri && !thisWk.length ? '<div class="hint warn">Wochenende: Was hast du diese Woche geschafft? Ein Satz reicht – das wird später dein Material für Gespräche und Beurteilungen.</div>' : ''}
     ${W.slice(-3).reverse().map(w => `<div class="b6-dec-it">${esc(w.text)}<small>${H.fd(w.d)}</small></div>`).join('')}
-    <div class="askbar"><input id="b13W" placeholder="Erfolg in einem Satz (mit Zahl, wenn möglich)"><button class="btn ghost" data-act="b13WinAdd">+</button></div>
+    <div class="askbar"><input id="b13W" data-enter='[data-act=b13WinAdd]:not([data-v])' placeholder="Erfolg in einem Satz (mit Zahl, wenn möglich)"><button class="btn ghost" data-act="b13WinAdd">+</button></div>
     ${W.length >= 3 ? '<div class="btns"><button class="btn ghost" data-act="b13WinStar">Zu STAR-Geschichte ausbauen</button></div>' : ''}</section>`;
 }
-function winsNudgeCard() { const d = new Date().getDay(); if (!(d === 5 || d === 6) || new Date().getHours() < 14) return ''; const wk = bxWeekKey(H.today()); if (b13Wins().some(w => w.d >= wk)) return ''; return `<section class="card wide b13-nudge"><h2>Was hast du diese Woche geschafft?</h2><div class="askbar"><input id="b13W2" placeholder="Ein Satz"><button class="btn ghost" data-act="b13WinAdd" data-v="2">+</button></div></section>`; }
+function winsNudgeCard() { const d = new Date().getDay(); if (!(d === 5 || d === 6) || new Date().getHours() < 14) return ''; const wk = bxWeekKey(H.today()); if (b13Wins().some(w => w.d >= wk)) return ''; return `<section class="card wide b13-nudge"><h2>Was hast du diese Woche geschafft?</h2><div class="askbar"><input id="b13W2" data-enter='[data-act=b13WinAdd][data-v="2"]' placeholder="Ein Satz"><button class="btn ghost" data-act="b13WinAdd" data-v="2">+</button></div></section>`; }
 
 BOOST_TOOLS.push({ name: 'add_win', description: 'Einen beruflichen Erfolg ins Erfolgs-Log schreiben (ein Satz, ohne interne Zahlen des Arbeitgebers).', input_schema: { type: 'object', additionalProperties: false, required: ['text'], properties: { text: { type: 'string' }, date: { type: 'string' } } } });
 function b13Tool(name, x) { if (name !== 'add_win') return null; const s = String(x.text || '').trim().slice(0, 300); if (!s) return { label: '⚠︎ Erfolg: Text fehlt', result: 'leer' }; b13Wins().push({ id: uid(), d: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : H.today(), text: s }); return { label: '🏆 Erfolg notiert', result: 'ok' }; }
@@ -93,7 +93,6 @@ function b13Act(act, b) {
   }
   return false;
 }
-document.addEventListener('keydown', e => { if (e.target && (e.target.id === 'b13W' || e.target.id === 'b13W2') && e.key === 'Enter') { e.preventDefault(); const bt = document.querySelector('[data-act=b13WinAdd]' + (e.target.id === 'b13W2' ? '[data-v="2"]' : ':not([data-v])')); if (bt) bt.click(); } });
 HUB_CARDS.work = (HUB_CARDS.work || []).concat([debriefCard, careerCard, coverCard, statsCard13, salaryPrepCard, qbankCard, winsCard, docsCard13, linkedinCard]);
 HUB_CARDS.today.push(debriefCard, winsNudgeCard);
 HUB_ACTS.push(b13Act); HUB_TOOLS.push(b13Tool);
