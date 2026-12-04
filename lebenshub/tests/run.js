@@ -681,6 +681,31 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('31) Ausbaustufe 17: Vermögensverlauf, Kategorien, versteckte Abos, Sparrate, Notfall-Ordner, Bargeld, Aktienquote, Freistellung, Tagesbudget, Bericht');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const m = i => b17Month(i);
+        S.fin = { accounts: [{ id: 'a1', name: 'Depot', kind: 'depot', cash: 30000, asOf: H.today() }], positions: [{ id: 'p1', acc: 'a1', name: 'MSCI World ETF', qty: 100, price: 100 }], history: [{ d: m(2) + '-01', total: 35000 }, { d: m(1) + '-01', total: 38000 }, { d: m(0) + '-01', total: 40000 }], plans: [], tx: [] };
+        for (let i = 1; i <= 3; i++) { S.fin.tx.push({ h: 'a' + i, d: m(i) + '-03', a: -12.99, c: 'abo', p: 'Streamingdienst GmbH' }, { h: 'b' + i, d: m(i) + '-05', a: 3000, c: 'gehalt', p: 'Arbeitgeber' }, { h: 'c' + i, d: m(i) + '-10', a: -300, c: 'lebensmittel', p: 'Supermarkt' }); }
+        S.fin.tx.push({ h: 'x', d: m(0) + '-02', a: -900, c: 'lebensmittel', p: 'Supermarkt' });
+        S.life = { income: 3000, items: [{ id: 'l1', cat: 'wohnen', name: 'Miete', cost: 900, per: 'monat', status: 'aktiv' }] };
+        save(); TAB = 'money'; render();
+        const cards = ['.b17-nw', '.b17-cat', '.b17-abo', '.b17-sr', '.b17-cash', '.b17-eq', '.b17-fsa', '.b17-day'].map(s => !!document.querySelector(s));
+        const rec = b17Recurring(), abo = rec.length >= 1 && rec.some(x => /Streaming/.test(x.p)) && !rec.some(x => /Arbeitgeber/.test(x.p));
+        const sr = Math.round(b17Saved(m(1))) === 2687;
+        document.querySelector('[data-act=b17AboAdd]').click(); const added = S.life.items.some(it => /Streaming/.test(it.name)) && b17Recurring().every(x => !/Streaming/.test(x.p));
+        S.fsa = { BankA: 800, BankB: 300 }; render(); const fsaWarn = /Über 1\.000/.test(document.querySelector('.b17-fsa').textContent);
+        const D = b17Daily(), daily = D && D.free === 3000 - 900 - 12.99 - (bxMio().rate || 0);
+        const rep = /Finanz-Monatsbericht/.test(b17Report()) && /Vermögen \+2000 €/.test(b17Report());
+        TAB = 'life'; render(); const em = !!document.querySelector('.b17-em');
+        return { cards: cards.every(Boolean), cardList: cards, abo, sr, added, fsaWarn, daily: !!daily, rep, em };
+      });
+      ok(r.cards && r.em, 'Finanz-Karten erscheinen', r);
+      ok(r.abo && r.sr && r.added && r.fsaWarn && r.daily && r.rep, 'Abo-Erkennung, Sparrate, Übernahme, Freistellung, Tagesbudget, Bericht', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
