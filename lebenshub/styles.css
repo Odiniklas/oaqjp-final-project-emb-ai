@@ -421,3 +421,6 @@ ol.steps{padding-left:18px;margin:6px 0}ol.steps li{margin:6px 0}
 .b4-int-it{border-top:1px solid var(--bd);padding:8px 0}.b4-chk{display:flex;gap:8px;align-items:center;font-size:.88rem;padding:3px 0}
 .b4-sal-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}.b4-sal .br-grid{grid-template-columns:1fr 1fr}
 .b4-why{border-top:1px solid var(--bd);padding:6px 0}.b4-fit-res{margin-top:8px;padding:10px;border-radius:12px;background:var(--ac2);font-size:.9rem;line-height:1.45}
+/* Ausbaustufe 5 */
+.b5-row{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--bd)}.b5-row>span{color:var(--mut);font-size:.85rem}
+.b5-spark{width:100%;height:60px;display:block}.b5-spark-l{display:flex;justify-content:space-between;color:var(--mut);font-size:.75rem}

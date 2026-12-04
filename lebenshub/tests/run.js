@@ -411,6 +411,26 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('19) Ausbaustufe 5: Training buchen, Laufplan, Hand, Gewicht, Eiweiß, Bettzeit, Wochenbericht');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today(); S.health = { days: {} };
+        for (let i = 1; i < 12; i++) hl().days[H.add(t, -i)] = { meals: [], weight: 75 - i * 0.05, sleep: 7, train: i % 2 ? 30 : 0 };
+        save(); TAB = 'health'; render();
+        const q = !!document.querySelector('.b5-quick'), spark = !!document.querySelector('.b5-spark'), coach = !!document.querySelector('.b5-coach');
+        document.querySelector('[data-act=b5Tr][data-v="50"]').click(); const tr = hl().days[t].train === 50;
+        document.querySelector('[data-act=b5P]').click(); const pr = hl().days[t].meals.some(m => m.p === 20);
+        const run1 = b5RunToday('2026-12-09'), run8 = b5RunToday('2027-03-01'), none = b5RunToday('2026-12-01');
+        const wed = brToday('2026-12-09', null); S.settings.handOk = true; const hand = /freigegeben/.test(brToday('2026-12-09', null));
+        const wt = /Gesundheit: \d Trainingstage/.test(b2WeekText());
+        return { q, spark, coach, tr, pr, run1, run8, none, wed, hand, wt, w: document.documentElement.scrollWidth <= innerWidth + 1 };
+      });
+      ok(r.q && r.spark && r.coach && r.tr && r.pr && r.w, 'Schnell erfassen, Verlauf, Trainingswoche', r);
+      ok(/Woche 1/.test(r.run1) && /am Stück/.test(r.run8) && r.none === null && /Woche 1/.test(r.wed) && r.hand && r.wt, 'Laufplan, Hand-Freigabe, Gesundheit im Wochenbericht', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
