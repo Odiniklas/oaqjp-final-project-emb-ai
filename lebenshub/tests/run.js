@@ -780,6 +780,9 @@ async function page(browser, url, seed, extra) {
       const seen = {}, dups = [];
       for (const f of files) { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const m of src.matchAll(/^(?:async\s+)?function\s+([\w$]+)|^(?:const|let|var)\s+([\w$]+)\s*=/gm)) { const n = m[1] || m[2]; if (seen[n] && seen[n] !== f) dups.push(n + ' (' + seen[n] + ' / ' + f + ')'); else seen[n] = f; } }
       ok(dups.length === 0, 'keine doppelten globalen Namen über ' + files.length + ' Skripte', dups.slice(0, 5));
+      const RESERVED = ['history', 'location', 'name', 'status', 'open', 'close', 'print', 'top', 'parent', 'self', 'event', 'length', 'frames', 'screen', 'navigator', 'origin', 'closed', 'opener', 'stop', 'find', 'focus', 'blur', 'alert', 'confirm', 'prompt', 'fetch', 'external', 'crypto', 'performance', 'document', 'window', 'localStorage', 'sessionStorage', 'caches', 'scroll', 'scrollTo', 'postMessage'];
+      const shadow = Object.keys(seen).filter(n => RESERVED.includes(n));
+      ok(shadow.length === 0, 'kein globaler Name überschreibt Browser-Objekte (history, location, …)', shadow.map(n => n + ' in ' + seen[n]));
       for (const seed of [null, FIX]) {
         const { p, errs, ctx } = await page(browser, url, seed);
         const r = await p.evaluate(() => {
@@ -993,6 +996,37 @@ async function page(browser, url, seed, extra) {
       });
       ok(r.clicked > 150, r.clicked + ' Knöpfe gedrückt');
       ok(r.thrown.length === 0 && errs.length === 0, 'keine Ausnahme und kein JavaScript-Fehler', r.thrown.concat(errs).slice(0, 8));
+      await ctx.close();
+    }
+
+    if (sec(43)) {
+      console.log('43) Navigation: Deep-Link, Zurück-Taste, Badges, Befehlspalette, Alt+Zahl, Wischen');
+      const { p, errs, ctx } = await page(browser, url + '#t-money', FIX);
+      const r1 = await p.evaluate(() => ({ tab: TAB, hash: location.hash }));
+      ok(r1.tab === 'money', 'Deep-Link #t-money öffnet Finanzen', r1);
+      await p.evaluate(() => { document.querySelector('#nav button[data-v="health"]').click(); });
+      const r2 = await p.evaluate(() => ({ tab: TAB, hash: location.hash }));
+      await p.goBack(); await p.waitForTimeout(200);
+      const r3 = await p.evaluate(() => ({ tab: TAB, hash: location.hash }));
+      ok(r2.hash === '#t-health' && r3.tab === 'money', 'Bereichswechsel landet im Verlauf, Zurück kehrt zurück', { r2, r3 });
+      const r4 = await p.evaluate(() => {
+        const t = H.today(); S.lists.t.push({ id: 'b27a', n: 'Heute-Termin', d: t, s: 0 }); S.lists.b.push({ id: 'b27b', n: 'Nachfassen', d: H.add(t, -1), s: 0 }); render();
+        const badge = k => { const b = document.querySelector(`#nav button[data-v="${k}"] .badge`); return b ? b.textContent : ''; };
+        const B = b27Badges();
+        return { cal: badge('cal'), B };
+      });
+      ok(r4.B.cal >= 1 && r4.B.work >= 1 && (r4.cal === '' || +r4.cal >= 1), 'Badges zählen Termine heute und fällige Nachfassungen', r4);
+      await p.keyboard.press('Control+k');
+      const r5 = await p.evaluate(() => ({ open: !!($('b27Pal') && $('b27Pal').open), focus: document.activeElement && document.activeElement.id }));
+      await p.keyboard.type('akzent'); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
+      const r6 = await p.evaluate(() => ({ tab: TAB, open: $('b27Pal').open, card: !!document.querySelector('[data-card="designCard"]') }));
+      ok(r5.open && r5.focus === 'b27Q', 'Strg+K öffnet die Palette mit Fokus im Suchfeld', r5);
+      ok(r6.tab === 'settings' && !r6.open && r6.card, 'Tippen + Enter springt zur Karte „Akzentfarbe“', r6);
+      await p.keyboard.press('Alt+1'); const r7 = await p.evaluate(() => TAB);
+      ok(r7 === 'today', 'Alt+1 öffnet den ersten Bereich', r7);
+      const r8 = await p.evaluate(() => { const T = TABS.map(x => x[0]); TAB = T[1]; render(); const fire = (type, x) => { const ev = new Event(type, { bubbles: true }); ev.touches = type === 'touchstart' ? [{ clientX: x, clientY: 300 }] : []; ev.changedTouches = [{ clientX: x, clientY: 305 }]; $('body').dispatchEvent(ev); }; fire('touchstart', 300); fire('touchend', 120); const a = TAB; fire('touchstart', 100); fire('touchend', 300); return { a, b: TAB, exp: T[2], back: T[1] }; });
+      ok(r8.a === r8.exp && r8.b === r8.back, 'Wischen links/rechts wechselt den Bereich', r8);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
 

@@ -164,7 +164,7 @@ function runTool(name, x, turn) {
 }
 
 /* Kurzer Verlauf als Text (spart Tokens) */
-function history() {
+function chatHistory() {
   const h = [];
   CHAT.slice(-10).forEach(m => {
     if (m.err || m.local) return;
@@ -212,7 +212,7 @@ async function sendChat(text) {
     const rel = typeof relevantContext === 'function' ? relevantContext(text) : { text: '', refs: [] }; turn.refs = rel.refs;
     content.push({ type: 'text', text: hubSnapshot(text) + rel.text + '\n\n' + (text || 'Bitte auswerten und in den Hub übernehmen.') +
       (isVoiceTurn() ? '\n\n(Per Sprache: Der erste Absatz wird vorgelesen – 1–3 kurze, gut sprechbare Sätze ohne Abkürzungen, Symbole oder Links. Details danach als Text.)' : '') });
-    const msgs = history().concat([{ role: 'user', content }]);
+    const msgs = chatHistory().concat([{ role: 'user', content }]);
     for (let i = 0; i < 8; i++) {
       let res;
       try {
@@ -281,7 +281,7 @@ async function sendArtJson(turns, images, turn, actions) {
   return String((out && out.reply) || (actions.length ? 'Erledigt.' : '…'));
 }
 function turns2(text) {
-  return [{ role: 'user', content: sysText() }].concat(history(), [{ role: 'user', content: hubSnapshot(text) + '\n\n' + text }]);
+  return [{ role: 'user', content: sysText() }].concat(chatHistory(), [{ role: 'user', content: hubSnapshot(text) + '\n\n' + text }]);
 }
 async function sendArt(text) {
   const files = chatFiles; chatFiles = []; chatDraft = '';
@@ -301,7 +301,7 @@ async function sendArt(text) {
     const rel = typeof relevantContext === 'function' ? relevantContext(text) : { text: '', refs: [] }; turn.refs = rel.refs; extra = rel.text + extra;
     const voiceTurn = isVoiceTurn(), tier = pref('tier', 'auto') === 'auto' || pref('tier', 'auto') === 'default' ? (typeof chooseTier === 'function' ? chooseTier(text, voiceTurn) : 'default') : pref('tier', 'default');
     if (voiceTurn && typeof stopSpeech === 'function') stopSpeech();
-    const turns = [{ role: 'user', content: sysText() + '\nDie Werkzeuge sind Funktionen dieser App; rufe sie direkt auf.' }].concat(history(),
+    const turns = [{ role: 'user', content: sysText() + '\nDie Werkzeuge sind Funktionen dieser App; rufe sie direkt auf.' }].concat(chatHistory(),
       [{ role: 'user', content: hubSnapshot(text) + extra + '\n\n' + (text || 'Bitte auswerten und in den Hub übernehmen.') +
         (isVoiceTurn() ? '\n\n(Per Sprache: Der erste Absatz wird vorgelesen – 1–3 kurze, gut sprechbare Sätze ohne Abkürzungen, Symbole oder Links. Details danach als Text.)' : '') }]);
     chatCtl = new AbortController();

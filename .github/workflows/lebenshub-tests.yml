@@ -19,9 +19,11 @@ jobs:
           node-version: '20'
       - name: Playwright installieren
         run: |
-          npm install --no-save --no-package-lock playwright@1.63.0
+          npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.10.2
           npx playwright install --with-deps chromium
       - name: Syntax prüfen
         run: for f in lebenshub/*.js; do node --check "$f"; done
+      - name: Datenschutz prüfen (keine IBAN-artigen Zeichenketten im Code)
+        run: "! grep -rEn '\\b[A-Z]{2}[0-9]{2}( ?[A-Z0-9]{4}){3,7}\\b' lebenshub --include=*.js --include=*.html --include=*.json --exclude-dir=tests --exclude-dir=vendor"
       - name: Tests ausführen
         run: node lebenshub/tests/run.js
