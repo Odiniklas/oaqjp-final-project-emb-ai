@@ -417,3 +417,7 @@ ol.steps{padding-left:18px;margin:6px 0}ol.steps li{margin:6px 0}
 .bx-week .br-grid,.bx-mio .br-grid{grid-template-columns:1fr 1fr}.bx-week .br-cell,.bx-mio .br-cell{padding:8px}.bx-week .br-cell b,.bx-mio .br-cell b{font-size:1.15rem}
 /* Ausbaustufe 3 */
 .b3-line{display:flex;gap:8px;padding:4px 0;align-items:baseline}.b3-toggles{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.b3-arch{margin-top:6px;border-top:1px dashed var(--bd)}
+/* Ausbaustufe 4 */
+.b4-int-it{border-top:1px solid var(--bd);padding:8px 0}.b4-chk{display:flex;gap:8px;align-items:center;font-size:.88rem;padding:3px 0}
+.b4-sal-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}.b4-sal .br-grid{grid-template-columns:1fr 1fr}
+.b4-why{border-top:1px solid var(--bd);padding:6px 0}.b4-fit-res{margin-top:8px;padding:10px;border-radius:12px;background:var(--ac2);font-size:.9rem;line-height:1.45}

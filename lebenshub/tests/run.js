@@ -389,6 +389,28 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('18) Ausbaustufe 4: Gespräch, Geschichten, Gehalt, Netzwerk, Absagen, Fristen, Direktkontakte, CSV');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today();
+        S.lists.b = [{ id: 'i1', n: 'Firma Termin', s: 2, d: H.add(t, 3), t: '' }, { id: 'i2', n: 'Firma Absage', s: 4, t: '' }, { id: 'i3', n: 'Firma Entwurf', s: 0, d: H.add(t, 2), t: '' }];
+        S.lists.st = [{ id: 's1', n: 'Rückstand abgebaut', t: 'S: … A: … H: … E: über 95 %', s: 1 }];
+        S.lists.c = [{ id: 'k1', n: 'A', t: 'Kontakt 01.11. · Thema', d: '', s: 0 }, { id: 'k2', n: 'B', t: '', d: '', s: 0 }];
+        S.settings.salA = 55000; S.settings.salB = 75000; save();
+        TAB = 'work'; render();
+        const txt = document.body.textContent;
+        const have = ['.b4-int', '.b4-story', '.b4-sal', '.b4-direct', '.b4-dl'].map(s => !!document.querySelector(s));
+        document.querySelector('[data-act=b4Why]').click(); const why = !!S.lists.b[1].why;
+        document.querySelector('[data-act=b4Dir]').click(); const dir = b4Direct().n === 1;
+        const n55 = b4Net(55000), n75 = b4Net(75000), csv = b4Csv();
+        return { have, warm: /Netzwerk-Wärme/.test(txt), why, dir, n55, n75, csv: csv.split('\n').length === 4 && /Absage/.test(csv), w: document.documentElement.scrollWidth <= innerWidth + 1 };
+      });
+      ok(r.have.every(Boolean) && r.warm && r.why && r.dir && r.csv && r.w, 'Karten im Bereich Arbeit, Absagegrund, Direktkontakt, CSV', r);
+      ok(r.n55.month > 2700 && r.n55.month < 3200 && r.n75.month > 3500 && r.n75.month < 4100, 'Netto-Schätzung plausibel', { a: r.n55, b: r.n75 });
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

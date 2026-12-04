@@ -31,6 +31,7 @@ const C = [
   { k: 'b', tab: 'work', title: 'Bewerbungen', st: BW },
   { k: 'a', tab: 'work', title: 'Eigene Arbeit', st: ['Läuft', 'Geplant', 'Fertig'] },
   { k: 'c', tab: 'work', title: 'Netzwerk & Kontakte', st: ['Aktiv', 'Pflegen', 'Ruhend'], date: 1, hint: 'Rolle · Organisation als Titel, Notiz = letzter Kontakt und Thema, Datum = nächster Anlass. Keine privaten Daten Dritter.' },
+  { k: 'st', tab: 'work', title: 'Erfolgsgeschichten (STAR)', st: ['Entwurf', 'Fertig'], hint: 'Titel = Geschichte, Notiz = Situation · Aufgabe · Handlung · Ergebnis (mit Zahl). Für Gespräche und Anschreiben – ohne Arbeitgeber-Interna.' },
   { k: 'u', tab: 'research', title: 'Startups & Ideen', st: ['Idee', 'Validierung', 'Zurückgestellt'] },
   { k: 'k', tab: 'money', hideEmpty: 1, title: 'Weitere Konten (Notizen)', date: 1, hint: 'Konto/Depot mit Stand im Feld „Notiz / Wert“, Datum = Stichtag. Keine IBAN oder Kontonummern.' },
   { k: 'z', tab: 'money', hideEmpty: 1, title: 'Fixkosten & Abos', date: 1, hint: 'Betrag und Rhythmus als Notiz, Datum = nächste Fälligkeit oder Kündigungsfrist.' },
