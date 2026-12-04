@@ -447,3 +447,7 @@ html.b10-big{font-size:118%}
 .b10-more>summary{cursor:pointer;font-weight:600;padding:4px 0;min-height:36px;display:flex;align-items:center}.b10-more-in{display:grid;gap:12px;margin-top:10px}.b10-more-in>.card{margin:0}
 .b10-news ul{margin:6px 0 6px 18px;padding:0;line-height:1.5}.b10-read,.b10-priv{padding:10px}.b10-priv{padding:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Ausbaustufe 11 */
+.b11-h{font-size:.85rem;margin:12px 0 4px;color:var(--mu,#667)}.b11-l0{border-color:#d9534f!important}.b11-l1{border-color:#e0a800!important}.b11-l2{border-color:#2e7d32!important}
+.b11-plan .kv span:first-child{flex:none;min-width:5.5em}.b11-plan .kv span:last-child{text-align:right}.b11-now{font-weight:700}.b11-wdh span:last-child,.b11-leicht span:last-child{color:var(--ac)}.b11-pruefung{font-weight:700}
+.linkbtn{background:none;border:0;padding:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer}

@@ -550,6 +550,27 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('25) Ausbaustufe 11: Prüfungs-Endspurt – Ampel, Plan, Timer, Probeklausur, Checkliste, Wochenbericht');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today(), E = bxExam(); E.date = H.add(t, 6); E.result = undefined; E.comp = {}; S.settings.newsSeen = 'r10';
+        TAB = 'learn'; render(); const plan = !!document.querySelector('.b11-plan'), comp = !!document.querySelector('.b11-comp');
+        document.querySelector('[data-act=b11Toggle]').click(); const chips = document.querySelectorAll('[data-act=b11Comp]').length;
+        document.querySelector('[data-act=b11Comp]').click(); const red = E.comp['Strategie'] === 0;
+        const P = b11Plan(), first = P[0].what.includes('Strategie'), last = P[P.length - 1].kind === 'pruefung', wdh = P.some(x => x.kind === 'wdh');
+        TAB = 'today'; render(); const today = !!document.querySelector('.b11-today'), rest = !!document.querySelector('.b11-rest'), chk = !!document.querySelector('.b11-check');
+        document.querySelector('[data-act=b11Add][data-v="25"]').click(); const min = E.min[t] === 25;
+        TAB = 'learn'; render(); document.querySelector('[data-act=b11Mock][data-v="60"]').click(); const running = /Probeklausur läuft/.test(document.body.textContent);
+        document.querySelector('[data-act=b11MockEnd]').click(); const mock = E.mock.length === 1;
+        const wt = /IPMA: \d+ Min\. gelernt · 0\/28 grün/.test(b2WeekText());
+        return { plan, comp, chips, red, first, last, wdh, today, rest, chk, min, running, mock, wt };
+      });
+      ok(r.plan && r.comp && r.chips === 28 && r.red && r.first && r.last && r.wdh, 'Ampel mit 28 Elementen, Plan nimmt Rot zuerst, endet mit Prüfung', r);
+      ok(r.today && r.rest && r.chk && r.min && r.running && r.mock && r.wt, 'Heute-Karte, Prüfungswoche, Checkliste, Lernzeit, Probeklausur, Wochenbericht', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
