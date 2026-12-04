@@ -431,3 +431,5 @@ ol.steps{padding-left:18px;margin:6px 0}ol.steps li{margin:6px 0}
 .b6-dec-it{border-top:1px solid var(--bd);padding:6px 0;font-size:.88rem;line-height:1.4}.b6-dec-it small{display:block;color:var(--mut)}
 .b6-peak .b4-sal-in{grid-template-columns:1fr 1fr 1fr}.b6-peak .br-grid{grid-template-columns:1fr 1fr}
 @media(max-width:420px){.b6-peak .b4-sal-in{grid-template-columns:1fr 1fr}}
+/* Ausbaustufe 7 */
+.b7-odi{padding:10px}.b7-q{font-size:1rem;line-height:1.45;font-style:italic;padding:4px 0}

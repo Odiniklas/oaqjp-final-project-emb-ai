@@ -453,6 +453,29 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('21) Ausbaustufe 7: Odi-Kurzbefehle, Wissens-Qualität, Gedächtnis, Integrität, Export, Neu seit Besuch');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today();
+        S.know = [{ id: 'k1', title: 'A', summary: 'kurz', tags: ['Speicher', 'speicher'], points: [] }, { id: 'k2', title: 'B', summary: 'x'.repeat(100), tags: ['Speichers'], points: ['p'] }];
+        S.brain = { links: [], insights: [{ id: 'i1', text: 'Eine Erkenntnis.', at: '2026-12-01' }], topics: {}, questions: [], facts: [{ id: 'f', kind: 'Ziel', text: 'Alt', at: '2026-01-01' }] };
+        S.lists.n.push({ id: 'dup', n: 'a', s: 0 }, { id: 'dup', n: 'b', s: 9 });
+        const fixed = b7Integrity(), ids = S.lists.n.map(x => x.id), uniq = ids.length === new Set(ids).size;
+        S.settings.seenAt = '2000-01-01'; b7Seen = null; S.jobLog = [{ source: 'Claude – Briefing', at: new Date().toISOString(), summary: 'Neu', labels: [] }];
+        save(); TAB = 'today'; render();
+        const chips = !!document.querySelector('.b7-odi'), neu = !!document.querySelector('.b7-new'), ins = !!document.querySelector('.b7-ins');
+        const now = b7NowPrompt();
+        TAB = 'files'; render(); const kq = !!document.querySelector('.b7-kq');
+        document.querySelector('[data-act=b7Tags]').click(); const tags = S.know.every(k => k.tags.length === 1) && S.know[0].tags[0] === S.know[1].tags[0];
+        const md = b7KnowMd();
+        return { fixed, uniq, chips, neu, ins, now: /genau einem konkreten Schritt/.test(now), kq, tags, md: /^# Wissen/.test(md) && /## B/.test(md), mem: /Odis Gedächtnis/.test(document.body.textContent) };
+      });
+      ok(r.fixed >= 2 && r.uniq, 'Datenintegrität repariert doppelte IDs und Status', r);
+      ok(r.chips && r.neu && r.ins && r.now && r.kq && r.tags && r.md && r.mem, 'Kurzbefehle, Neu, Erkenntnis, Qualität, Schlagworte, Markdown, Gedächtnis', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
