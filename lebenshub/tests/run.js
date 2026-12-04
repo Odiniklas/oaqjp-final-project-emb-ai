@@ -814,6 +814,40 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    console.log('36) Design-System: Tokens, Kontrast hell/dunkel, Akzentfarben, Druckansicht');
+    {
+      const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+      const used = new Set([...css.matchAll(/var\(--([\w-]+)/g)].map(m => m[1])), def = new Set([...css.matchAll(/--([\w-]+):/g)].map(m => m[1]).concat(['c', 'c2']));
+      ok([...used].every(t => def.has(t)), 'jedes benutzte CSS-Token ist definiert', [...used].filter(t => !def.has(t)));
+      ok(!/#(2e7d32|d9534f|e0a800|b9770e|d9822b)/i.test(css), 'Statusfarben nur über Tokens');
+      ok(/@media print/.test(css) && /prefers-reduced-motion/.test(css), 'Druckansicht und reduzierte Bewegung vorhanden');
+      for (const scheme of ['light', 'dark']) {
+        const ctx = await browser.newContext({ ...devices['iPhone 13'], colorScheme: scheme });
+        await ctx.addInitScript({ content: MOCK + ';window.__seed(' + JSON.stringify(FIX) + ');' });
+        const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+        await p.goto(url); await p.waitForTimeout(1200);
+        const r = await p.evaluate(() => {
+          const base = b22Audit(); const acc = {};
+          for (const k of Object.keys(B22_ACC)) { S.settings.accent = k; b22Apply(); acc[k] = b22Audit().find(x => x.sel === 'chip').c; }
+          TAB = 'settings'; render(); const card = !!document.querySelector('.b22-des'), dots = document.querySelectorAll('.b22-dot').length;
+          document.querySelector('[data-act=b22Acc][data-v=blau]').click(); const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim();
+          document.querySelector('[data-act=b22Acc][data-v=gruen]').click(); const back = document.documentElement.style.getPropertyValue('--ac') === '';
+          return { min: Math.min(...base.map(x => x.c)), base, acc, card, dots, ac, back, w: document.documentElement.scrollWidth <= innerWidth + 1 };
+        });
+        ok(r.min >= 4.5, 'Kontrast aller Textarten ≥ 4,5:1 (' + scheme + ')', r.base);
+        ok(Object.values(r.acc).every(c => c >= 4.5), 'alle Akzentfarben lesbar (' + scheme + ')', r.acc);
+        ok(r.card && r.dots === 5 && r.ac && r.back, 'Akzentfarbe umschalten und zurücksetzen (' + scheme + ')', r);
+        ok(r.w, 'kein seitliches Scrollen mit größeren Chips (' + scheme + ')');
+        if (scheme === 'light') {
+          await p.emulateMedia({ media: 'print' });
+          const pr = await p.evaluate(() => { TAB = 'today'; render(); const b = document.querySelector('.btn'); return { btn: b ? getComputedStyle(b).display : 'none', cards: [...document.querySelectorAll('.card')].filter(c => getComputedStyle(c).display !== 'none').length }; });
+          ok(pr.btn === 'none' && pr.cards > 3, 'Druckansicht blendet Knöpfe aus, Karten bleiben', pr);
+        }
+        ok(errs.length === 0, 'keine JavaScript-Fehler (' + scheme + ')', errs.slice(0, 3));
+        await ctx.close();
+      }
+    }
+
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

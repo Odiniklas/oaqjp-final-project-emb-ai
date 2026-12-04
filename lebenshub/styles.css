@@ -142,11 +142,11 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .orb.on span{animation:orbp 2.4s ease-in-out infinite}
 @keyframes orbp{0%,100%{transform:scale(.72);opacity:1}50%{transform:scale(.9);opacity:.45}}
 @media (prefers-reduced-motion:reduce){.orb.on span{animation:none}}
-.brain-svg{width:100%;height:auto;display:block;margin:8px 0;background:var(--bg2,rgba(127,127,127,.06));border-radius:12px;touch-action:manipulation}
-.br-e{stroke:var(--mut,#8a8f98);stroke-opacity:.28;stroke-width:.8}.br-e.claude{stroke:#7c5cff;stroke-opacity:.5;stroke-dasharray:3 2}.br-e.on{stroke-opacity:.95;stroke-width:1.6}
+.brain-svg{width:100%;height:auto;display:block;margin:8px 0;background:var(--ac2);border-radius:12px;touch-action:manipulation}
+.br-e{stroke:var(--mut);stroke-opacity:.28;stroke-width:.8}.br-e.claude{stroke:#7c5cff;stroke-opacity:.5;stroke-dasharray:3 2}.br-e.on{stroke-opacity:.95;stroke-width:1.6}
 .br-n{cursor:pointer}.br-n text{font-size:8.5px;fill:var(--tx,#222);text-anchor:middle;paint-order:stroke;stroke:var(--card,#fff);stroke-width:2.5px;pointer-events:none}.br-n.dim{opacity:.18}
-.br-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut,#8a8f98)}.br-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-.br-sel{margin-top:8px}.br-h{font-size:14px;margin:12px 0 4px}.br-ins{padding:6px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.15));font-size:14px}
+.br-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut)}.br-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.br-sel{margin-top:8px}.br-h{font-size:14px;margin:12px 0 4px}.br-ins{padding:6px 0;border-bottom:1px solid var(--bd);font-size:14px}
 .br-q{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 #brQ{width:100%;box-sizing:border-box}
 .calc h2{flex-wrap:wrap}.calc .chips{display:flex;gap:6px}
@@ -240,8 +240,8 @@ pre.prbody{white-space:pre-wrap;font-size:12px;max-height:40vh;overflow:auto;bac
 .radar .rad-tk{font-size:11px;opacity:.65}
 .radar .rad-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;max-width:40%}
 .radar .rad-up{font-size:11px;opacity:.8;white-space:nowrap}
-.radar .rad-in{color:#1f9d55;font-weight:600}
-.hint.warn{color:#b9770e}
+.radar .rad-in{color:var(--ok);font-weight:600}
+.hint.warn{color:var(--amb)}
 /* Odi: Quellen, Vorschläge, Gemerktes */
 .msg small.refs{display:block;margin-top:6px;font-size:11px;opacity:.7}
 .chips.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -374,13 +374,13 @@ dialog{background:#f7fbf9!important}
 @media(min-width:700px){.ag-grid{grid-template-columns:repeat(3,1fr)}}
 .ag-c{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--glass-bd,var(--bd));background:var(--card);color:var(--tx);font:inherit;cursor:pointer;min-width:0}
 .ag-c.idle{opacity:.6}
-.ag-nr{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.14em;color:#b8613e}
+.ag-nr{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.14em;color:var(--amb)}
 .ag-c b{font-size:16px;font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em}
 .ag-c small{font-size:12px;color:var(--mut);line-height:1.3}
 .ag-st{font-size:11px;color:var(--ac);margin-top:4px}.ag-st i{font-style:normal;color:var(--wr);font-weight:600}
 .ag-d{border-top:1px solid var(--bd);padding:4px 0}.ag-d summary{cursor:pointer;list-style:none;padding:8px 0;display:flex;flex-direction:column;gap:2px}.ag-d summary::-webkit-details-marker{display:none}
 .ag-d summary small{color:var(--mut);font-size:12px}
-.ag-dk{align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b8613e}
+.ag-dk{align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amb)}
 .ag-body{white-space:pre-wrap;font-size:14px;background:rgba(127,150,144,.10);border-radius:12px;padding:10px;margin:6px 0}
 /* Girokonto-Umsätze */
 .bank-cats { display: grid; gap: 6px; margin: 12px 0; }
@@ -390,15 +390,15 @@ dialog{background:#f7fbf9!important}
 .bank-c b { font-variant-numeric: tabular-nums; }
 
 /* Live-Lage */
-.lage-run{border-top:1px solid var(--line,#ddd);padding:.5rem 0}.lage-run summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.lage-run summary small{width:100%;opacity:.7}.lage-pc{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}@media(max-width:520px){.lage-pc{grid-template-columns:1fr}}
-.rv{border-top:1px solid var(--bd,#ddd);padding:.4rem 0}.rv summary{cursor:pointer;display:flex;flex-direction:column}.rv summary small{opacity:.7}.rv-read{margin-top:.6rem;padding-top:.4rem;border-top:1px dashed var(--bd,#ddd)}
+.lage-run{border-top:1px solid var(--bd);padding:.5rem 0}.lage-run summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.lage-run summary small{width:100%;opacity:.7}.lage-pc{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}@media(max-width:520px){.lage-pc{grid-template-columns:1fr}}
+.rv{border-top:1px solid var(--bd);padding:.4rem 0}.rv summary{cursor:pointer;display:flex;flex-direction:column}.rv summary small{opacity:.7}.rv-read{margin-top:.6rem;padding-top:.4rem;border-top:1px dashed var(--bd)}
 
 /* Health-Brücke */
 .br-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
-.br-cell{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.br-cell{border:1px solid var(--bd);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}
 .br-cell small{opacity:.7;font-size:.78em}.br-cell b{font-size:1.25em}.br-cell span{font-size:.82em;opacity:.85}
 .br-cell.good{border-color:#2e9d5b}.br-cell.warn{border-color:#e0a100}.br-cell.bad{border-color:#d0453b}
-.br-today{margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--soft,rgba(127,127,127,.08))}
+.br-today{margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--ac2)}
 ol.steps{padding-left:18px;margin:6px 0}ol.steps li{margin:6px 0}
 /* Boost (Ausbaustufe 1) */
 .bx-bar{height:6px;border-radius:6px;background:var(--bd);overflow:hidden;margin:6px 0 8px}.bx-bar span{display:block;height:100%;background:var(--ac);border-radius:6px}
@@ -434,7 +434,7 @@ ol.steps{padding-left:18px;margin:6px 0}ol.steps li{margin:6px 0}
 /* Ausbaustufe 7 */
 .b7-odi{padding:10px}.b7-q{font-size:1rem;line-height:1.45;font-style:italic;padding:4px 0}
 /* Ausbaustufe 8 */
-.kv.warn span:last-child{color:var(--wr,#b9770e);font-weight:600}.kv.ok span:last-child{color:var(--ok,#2e7d32);font-weight:600}
+.kv.warn span:last-child{color:var(--amb);font-weight:600}.kv.ok span:last-child{color:var(--ok);font-weight:600}
 .b8-chk{display:flex;gap:8px;align-items:center;padding:6px 0;min-height:36px;font-size:.92rem}.b8-chk input{width:20px;height:20px;flex:none}
 .b8-risk .hint.warn{margin:4px 0}
 /* Ausbaustufe 9 */
@@ -448,23 +448,23 @@ html.b10-big{font-size:118%}
 .b10-news ul{margin:6px 0 6px 18px;padding:0;line-height:1.5}.b10-read,.b10-priv{padding:10px}.b10-priv{padding:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Ausbaustufe 11 */
-.b11-h{font-size:.85rem;margin:12px 0 4px;color:var(--mut)}.b11-l0{border-color:#d9534f!important}.b11-l1{border-color:#e0a800!important}.b11-l2{border-color:#2e7d32!important}
+.b11-h{font-size:.85rem;margin:12px 0 4px;color:var(--mut)}.b11-l0{border-color:var(--wr)!important}.b11-l1{border-color:var(--amb)!important}.b11-l2{border-color:var(--ok)!important}
 .b11-plan .kv span:first-child{flex:none;min-width:5.5em}.b11-plan .kv span:last-child{text-align:right}.b11-now{font-weight:700}.b11-wdh span:last-child,.b11-leicht span:last-child{color:var(--ac)}.b11-pruefung{font-weight:700}
 .linkbtn{background:none;border:0;padding:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer}
 /* Ausbaustufe 12 */
 .b12-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:90px;align-items:end;margin:6px 0}.b12-bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
-.b12-bar span{display:block;background:color-mix(in srgb,var(--ac) 55%,transparent);border-radius:6px 6px 2px 2px;min-height:3px}.b12-bar.hv span{background:#d9822b}.b12-bar i{font-style:normal;font-size:.72rem;margin-top:4px;color:var(--mut)}
+.b12-bar span{display:block;background:color-mix(in srgb,var(--ac) 55%,transparent);border-radius:6px 6px 2px 2px;min-height:3px}.b12-bar.hv span{background:var(--amb)}.b12-bar i{font-style:normal;font-size:.72rem;margin-top:4px;color:var(--mut)}
 /* Ausbaustufe 13 */
 .b13-funnel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:6px 0}.b13-funnel div{border:1px solid var(--bd);border-radius:12px;padding:8px}.b13-funnel b{display:block;font-size:1.3rem}.b13-funnel small{color:var(--mut)}
 .b13-mx{overflow-x:auto;margin:6px 0}.b13-mx table{border-collapse:collapse;font-size:.82rem;min-width:100%}.b13-mx th,.b13-mx td{padding:4px;text-align:center;border-bottom:1px solid var(--bd)}.b13-mx td:first-child,.b13-mx th:first-child{text-align:left;position:sticky;left:0;background:var(--card,var(--bg))}.b13-mx .chip{min-width:34px;justify-content:center}
 /* Ausbaustufe 14 */
-.b14-glasses{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.b14-glasses span{height:22px;border-radius:3px 3px 6px 6px;border:2px solid color-mix(in srgb,#2f8fdd 60%,transparent)}.b14-glasses span.on{background:#2f8fdd}
-.b14-ok{color:#2e7d32;font-weight:600}.b14-lo{color:#b9770e;font-weight:600}
+.b14-glasses{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.b14-glasses span{height:22px;border-radius:3px 3px 6px 6px;border:2px solid color-mix(in srgb,var(--info) 60%,transparent)}.b14-glasses span.on{background:var(--info)}
+.b14-ok{color:var(--ok);font-weight:600}.b14-lo{color:var(--amb);font-weight:600}
 /* Ausbaustufe 15 */
 .b15-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.b15-acts .chip{font-size:.75rem;padding:3px 8px;min-height:28px}.b15-follow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .b15-set>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}.b15-set[open]>summary{margin-bottom:8px}
 /* Ausbaustufe 16 */
-.b16-st1 .t{border-left:3px solid #2e7d32;padding-left:8px}.b16-st2 .t{border-left:3px solid #d9534f;padding-left:8px;opacity:.75}
+.b16-st1 .t{border-left:3px solid var(--ok);padding-left:8px}.b16-st2 .t{border-left:3px solid var(--wr);padding-left:8px;opacity:.75}
 .b16-ol{margin:6px 0 6px 20px;padding:0;line-height:1.5}.b16-idea{padding:8px 0;border-bottom:1px solid var(--bd)}.b16-idea .t{margin-bottom:6px}
 .b16-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}.b16-cell{text-align:left;border:1px dashed var(--bd);border-radius:10px;padding:8px;background:none;color:inherit;font:inherit;cursor:pointer;min-height:70px}.b16-cell.on{border-style:solid}.b16-cell b{display:block;font-size:.8rem}.b16-cell span{font-size:.82rem;color:var(--mut)}
 .b16-pitch textarea{width:100%;box-sizing:border-box}
@@ -474,5 +474,14 @@ html.b10-big{font-size:118%}
 .b19-steps{display:grid;gap:6px}.b19-step{text-align:left;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:none;color:inherit;font:inherit;cursor:pointer;min-height:44px}.b19-step.ok{opacity:.6;border-color:color-mix(in srgb,var(--ac) 60%,transparent)}
 /* Ausbaustufe 20 */
 button:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.b3-toggles .chip{min-height:32px;font-size:12.5px;padding:5px 11px}.b20-off{background:#fff4e5;color:#7a4b00;padding:10px 14px}
-@media (prefers-color-scheme:dark){.b20-off{background:#3a2a10;color:#ffd699}}
+.b3-toggles .chip{min-height:32px;font-size:12.5px;padding:5px 11px}.b20-off{background:var(--amb2);color:var(--amb);padding:10px 14px}
+
+/* Ausbaustufe 22 – Design-System */
+:root{--info:#1d6fb8;--info2:#e5f0fa}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--info:#7cb8f0;--info2:#15263a}}
+:root[data-theme="dark"]{--info:#7cb8f0;--info2:#15263a}
+.card h2 small{font-size:12px;font-weight:500;color:var(--mut);letter-spacing:0;text-align:right}
+.chip{font-size:12px;padding:4px 10px;min-height:26px;color:color-mix(in srgb,var(--ac) 80%,var(--tx))}
+.b22-sw{display:flex;gap:10px;margin:6px 0 10px}.b22-dot{width:34px;height:34px;border-radius:50%;border:3px solid transparent;background:linear-gradient(135deg,var(--c) 50%,var(--c2) 50%);cursor:pointer;padding:0}.b22-dot.on{border-color:var(--tx)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{nav,.nav,.rail,header .btns,.tabs,.btn,button,select,input,textarea,#toast,.b10-more>summary,.askbar{display:none!important}body{background:#fff!important;color:#000!important}.card{break-inside:avoid;box-shadow:none!important;border:1px solid #ccc!important;background:#fff!important;color:#000!important;backdrop-filter:none!important}.b10-more{display:block}.b10-more>*{display:block}main{padding:0!important;margin:0!important;max-width:none!important}.hint{color:#444!important}}
