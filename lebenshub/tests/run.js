@@ -597,6 +597,27 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('27) Ausbaustufe 13: Anschreiben, Nachbereitung, Statistik, Karriere-Matrix, Gehalt, Checklisten, Fragenbank, Erfolgs-Log');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today();
+        S.lists.b = [{ id: 'e1', n: 'Firma X – Projektleitung', s: 0 }, { id: 'e2', n: 'Firma Y', s: 2, d: H.add(t, -1), sent: H.add(t, -15) }, { id: 'e3', n: 'Firma Z', s: 4, sent: H.add(t, -30) }, { id: 'e4', n: 'Firma W', s: 1, sent: H.add(t, -3) }];
+        S.settings.salA = 60000; save(); TAB = 'work'; render();
+        const cover = !!document.querySelector('.b13-cover'), deb = !!document.querySelector('.b13-deb'), stats = !!document.querySelector('.b13-stats'), car = !!document.querySelector('.b13-car'), sal = /Anker/.test(document.body.textContent), qb = !!document.querySelector('.b13-q'), wins = !!document.querySelector('.b13-wins'), li = !!document.querySelector('.b13-li');
+        const st = b13Stats(), stOk = st.sent === 3 && st.talk === 1 && st.resp === 14;
+        document.querySelector('[data-act=b13Sc]').click(); const K = b13Career(), sc = K.sc[K.opts[0]][K.crit[0].n] === 1;
+        K.opts.forEach((o, i) => { K.sc[o] = {}; K.crit.forEach(c => { K.sc[o][c.n] = i === 2 ? 5 : 2; }); }); const rank = b13Rank()[0].o === 'Promotion';
+        document.querySelector('[data-act=b13Chk][data-k=q]').click(); const q = S.cchk.q.length === 1;
+        const w = b13Tool('add_win', { text: 'Workshop mit 20 Teilnehmenden moderiert' }); const win = S.wins.length === 1 && /notiert/.test(w.label);
+        document.querySelector('[data-act=b13Cover]').click(); const chat = TAB === 'chat';
+        return { cover, deb, stats, car, sal, qb, wins, li, stOk, sc, rank, q, win, chat };
+      });
+      ok(r.cover && r.deb && r.stats && r.car && r.sal && r.qb && r.wins && r.li, 'Karriere-Karten erscheinen im Bereich Arbeit', r);
+      ok(r.stOk && r.sc && r.rank && r.q && r.win && r.chat, 'Statistik, Matrix-Bewertung, Fragenbank, Erfolgs-Werkzeug, Odi-Entwurf', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
