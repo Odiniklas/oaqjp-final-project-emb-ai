@@ -322,7 +322,7 @@ function render() {
   $('nav').innerHTML = TABS.map(([id, l]) => `<button class="${TAB === id ? 'on' : ''}" data-act="tab" data-v="${id}" ${TAB === id ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>${l}${(id === 'today' || id === 'routines') && nd ? `<span class="badge">${nd}</span>` : ''}</button>`).join('');
   document.querySelector('.top [data-v=settings]').classList.toggle('on', TAB === 'settings');
   let h;
-  if (TAB === 'today') h = askBar() + viewToday() + (typeof hubCards === 'function' ? hubCards('today') : '') + (typeof reviewCard === 'function' ? reviewCard() : '');
+  if (TAB === 'today') h = askBar() + (typeof hubCards === 'function' ? hubCards('todayTop') : '') + viewToday() + (typeof hubCards === 'function' ? hubCards('today') : '') + (typeof reviewCard === 'function' ? reviewCard() : '');
   else if (TAB === 'routines') h = viewRoutines();
   else if (TAB === 'life') h = typeof lifeView === 'function' ? lifeView() : '';
   else if (TAB === 'cal') h = typeof calView === 'function' ? calView() : '';
@@ -547,8 +547,9 @@ document.addEventListener('click', e => {
 function addItem(k) {
   const c = listOf(k), inp = $('in-' + k), v = inp.value.trim();
   if (!v) return inp.focus();
-  const d = c.date && $('dt-' + k) ? $('dt-' + k).value : '';
-  S.lists[k].push({ id: uid(), n: v, s: 0, d, t: '' });
+  let d = c.date && $('dt-' + k) ? $('dt-' + k).value : '', n = v;
+  if (c.date && !d && typeof b2ParseDate === 'function') { const q = b2ParseDate(v); if (q.d && q.text) { d = q.d; n = q.text; toast('Datum erkannt: ' + H.fd(d)); } }
+  S.lists[k].push({ id: uid(), n, s: 0, d, t: '' });
   save();
   const ni = $('in-' + k); if (ni) ni.focus();
 }

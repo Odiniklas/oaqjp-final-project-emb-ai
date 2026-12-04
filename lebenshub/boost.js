@@ -16,6 +16,7 @@ const bxDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 function bxStampDone() {
   const t = H.today(), first = !S.settings.doneInit;
   C.forEach(c => { if (!c.dn) return; (S.lists[c.k] || []).forEach(it => { if (isDone(c, it)) { if (!it.done) it.done = first ? 'alt' : t; } else if (it.done) delete it.done; }); });
+  (S.lists.b || []).forEach(it => { if (it.s >= 1 && !it.sent) it.sent = first ? (it.d || 'alt') : t; });
   S.settings.doneInit = 1;
 }
 
@@ -65,10 +66,10 @@ function weekCard() {
   return `<section class="card bx-week"><h2>Wochenrückblick<small>seit ${H.fd(from)}</small></h2>
     <div class="br-grid"><div class="br-cell good"><small>Erledigt</small><b>${done.length}</b><span>Schritte in 7 Tagen</span></div>
       <div class="br-cell ${late > 10 ? 'bad' : late ? 'warn' : 'good'}"><small>Überfällig</small><b>${late}</b><span>Nächste Schritte</span></div>
-      <div class="br-cell ${slots && hit / slots >= 0.7 ? 'good' : 'warn'}"><small>Routinen</small><b>${slots ? Math.round(hit / slots * 100) + ' %' : '–'}</b><span>${hit} von ${slots} erledigt</span></div>
+      <div class="br-cell ${!slots ? '' : hit / slots >= 0.7 ? 'good' : 'warn'}"><small>Routinen</small><b>${slots ? Math.round(hit / slots * 100) + ' %' : '–'}</b><span>${hit} von ${slots} erledigt</span></div>
       <div class="br-cell ${bw > 2 ? 'warn' : ''}"><small>Bewerbungen</small><b>${bw}</b><span>Budget ≤ 2 pro Woche</span></div></div>
     <h3 class="bx-h">Diese Woche zählt <small>höchstens 3 · Gründung 4 Std.</small></h3>
-    ${pr.length ? pr.map(it => `<div class="row"><button class="t" data-act="iedit" data-k="n" data-id="${it.id}">★ ${esc(it.n)}<small>${it.d ? rel(it.d, t) : 'ohne Datum'}</small></button><button class="chip" data-act="bxDone" data-id="${it.id}">✓</button><button class="chip d" data-act="bxPrio" data-id="${it.id}">✕</button></div>`).join('') : '<div class="empty">Noch keine Prioritäten – wähle unten bis zu drei.</div>'}
+    ${pr.length ? pr.map(it => `<div class="row"><div class="t">★ ${esc(it.n)}</div><button class="chip d" data-act="bxPrio" data-id="${it.id}" title="Nicht mehr priorisieren">✕</button></div>`).join('') : '<div class="empty">Noch keine Prioritäten – wähle unten bis zu drei.</div>'}
     ${pr.length < 3 && sugg.length ? `<div class="hint">Vorschläge (fällig in 10 Tagen):</div>` + sugg.map(it => `<div class="row"><div class="t">${esc(it.n)}<small>${rel(it.d, t)}</small></div><button class="chip" data-act="bxPrio" data-id="${it.id}">☆ Priorität</button></div>`).join('') : ''}</section>`;
 }
 

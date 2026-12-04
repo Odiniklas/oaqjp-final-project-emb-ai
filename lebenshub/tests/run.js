@@ -342,6 +342,28 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('16) Ausbaustufe 2: Fokus, Stundenkonto, Dubletten, Nachfassen, Schnellerfassung, Tagesabschluss');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today();
+        const a = b2ParseDate('Angebot prüfen morgen', t), b = b2ParseDate('Call am 24.12.', t), c = b2ParseDate('Physio Fr', t), e = b2ParseDate('Nichts drin', t);
+        S.lists.n = [{ id: 'x1', n: 'Heideck Speicher Angebot prüfen', s: 0, d: '' }, { id: 'x2', n: 'Speicher Angebot Heideck vergleichen prüfen', s: 0, d: '' }, { id: 'x3', n: 'Steuer machen', s: 0, d: '' }];
+        S.lists.b = [{ id: 'b9', n: 'Firma X', s: 1, sent: H.add(t, -20), t: '' }];
+        runTool('set_priorities', { ids: ['x3'] }); S.hours = {}; S.hours[t] = 90; save();
+        TAB = 'today'; render();
+        const top = document.querySelector('.b2-prio'), dupes = b2Dupes().length;
+        TAB = 'work'; render(); const fol = /Nachfassen/.test(document.body.textContent) && !!document.querySelector('.b2-cv');
+        TAB = 'startup'; render(); const hrs = document.querySelector('.b2-hours'); const hrTxt = hrs ? hrs.textContent : '';
+        TAB = 'settings'; render(); const sto = /Speicher-Ampel/.test(document.body.textContent);
+        const wt = b2WeekText();
+        return { a, b, c, e, top: !!top, dupes, fol, hrTxt: hrTxt.slice(0, 60), sto, wt: /Gründung: 1,5 von 4/.test(wt), w: document.documentElement.scrollWidth <= innerWidth + 1 };
+      });
+      ok(r.a.d && r.a.text === 'Angebot prüfen' && /-12-24$/.test(r.b.d) && r.c.d && new Date(r.c.d + 'T12:00:00').getDay() === 5 && !r.e.d, 'Datumswörter erkannt', r);
+      ok(r.top && r.dupes === 1 && r.fol && /1,5 von 4/.test(r.hrTxt) && r.sto && r.wt && r.w, 'Prioritäten oben, Dublette, Nachfassen, Stundenkonto, Speicher, Wochenbericht', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
