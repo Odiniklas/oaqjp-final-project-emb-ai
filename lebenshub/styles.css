@@ -451,3 +451,6 @@ html.b10-big{font-size:118%}
 .b11-h{font-size:.85rem;margin:12px 0 4px;color:var(--mu,#667)}.b11-l0{border-color:#d9534f!important}.b11-l1{border-color:#e0a800!important}.b11-l2{border-color:#2e7d32!important}
 .b11-plan .kv span:first-child{flex:none;min-width:5.5em}.b11-plan .kv span:last-child{text-align:right}.b11-now{font-weight:700}.b11-wdh span:last-child,.b11-leicht span:last-child{color:var(--ac)}.b11-pruefung{font-weight:700}
 .linkbtn{background:none;border:0;padding:0;color:var(--ac);text-decoration:underline;font:inherit;cursor:pointer}
+/* Ausbaustufe 12 */
+.b12-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:90px;align-items:end;margin:6px 0}.b12-bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.b12-bar span{display:block;background:color-mix(in srgb,var(--ac) 55%,transparent);border-radius:6px 6px 2px 2px;min-height:3px}.b12-bar.hv span{background:#d9822b}.b12-bar i{font-style:normal;font-size:.72rem;margin-top:4px;color:var(--mu,#667)}

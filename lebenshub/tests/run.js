@@ -571,6 +571,32 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('26) Ausbaustufe 12: Feiertage, nächster Termin, freie Fenster, Auslastung, Konflikte, Fokusblöcke, Geburtstage, Urlaub, Brückentage');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today(), tm = H.add(t, 1);
+        const easter = b12Easter(2027) === '2027-03-28', hol = b12Holiday('2027-05-06') === 'Christi Himmelfahrt' && b12Holiday('2026-12-25') !== '';
+        const inCal = calDay('2026-12-25').some(e => /Weihnachtstag/.test(e.title));
+        const wd = b12WorkDays('2026-12-21', '2026-12-31') === 8;
+        S.lists.t.push({ id: 'k1', n: 'Termin A', d: H.add(t, 2), tm: '10:00', te: '11:00', s: 0 }, { id: 'k2', n: 'Termin B', d: H.add(t, 2), tm: '10:30', te: '11:30', s: 0 }, { id: 'k3', n: 'Block morgen', d: tm, tm: '08:00', te: '10:00', s: 0 });
+        const conf = b12Conflicts().length === 1;
+        const free = b12Free(tm, 0); const f1 = free[0][0] === 600;
+        S.lists.n.push({ id: 'fx', n: 'Fokus X', s: 0 }); S.tomorrow = { d: tm, ids: ['fx'] };
+        const B = b12Blocks(), blk = B.length === 1 && B[0].time === '10:00' && /BEGIN:VEVENT/.test(apptIcs(B));
+        const tb = b12Tool('add_birthday', { role: 'Mutter', md: H.add(t, 3).slice(5) }), bd = b12BdaySoon(10).length === 1 && /Mutter/.test(tb.label);
+        b12Vac().used.push({ id: 'v', from: '2026-12-28', to: '2026-12-30', days: b12WorkDays('2026-12-28', '2026-12-30') }); const vac = b12Vac().used[0].days === 3;
+        const br = b12Bridges(2027).some(x => x.h === 'Christi Himmelfahrt');
+        save(); TAB = 'today'; render(); const cards = !!document.querySelector('.b12-bday') || !!document.querySelector('[data-card=bdayCard]');
+        TAB = 'cal'; render(); const confC = !!document.querySelector('.b12-conf'), load = !!document.querySelector('.b12-load');
+        TAB = 'life'; render(); const vc = !!document.querySelector('.b12-vac') && !!document.querySelector('.b12-bdl');
+        return { easter, hol, inCal, wd, conf, f1, blk, bd, vac, br, cards, confC, load, vc };
+      });
+      ok(r.easter && r.hol && r.inCal && r.wd && r.vac && r.br, 'Feiertage Bayern, Arbeitstage, Urlaub, Brückentage', r);
+      ok(r.conf && r.f1 && r.blk && r.bd && r.cards && r.confC && r.load && r.vc, 'Konflikte, freie Fenster, Fokusblöcke (.ics), Geburtstage, Karten', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
