@@ -524,6 +524,32 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('24) Ausbaustufe 10: Karten-Budget, Nutzung, Diagnose, Neuigkeiten, Datenschutz-Wächter, Selbsttest, Großschrift, Werkzeuge, Vorlesen');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today();
+        S.settings.maxCards = 2; save(); TAB = 'today'; render();
+        const more = !!document.querySelector('.b10-more'), tagged = !!document.querySelector('section[data-card]'), news = !!document.querySelector('.b10-news');
+        document.querySelector('[data-act=b10News]').click(); const newsGone = !document.querySelector('.b10-news') && S.settings.newsSeen === 'r10';
+        S.lists.n.push({ id: 'pv1', n: 'Bank', t: 'IBAN DE89 3704 0044 0532 0130 00, Kundennummer: 12345678', s: 0 }); save(); render();
+        const priv = !!document.querySelector('.b10-priv');
+        document.querySelector('[data-act=b10Mask]').click(); const it = S.lists.n.find(x => x.id === 'pv1');
+        const masked = !/3704/.test(it.t) && /•••• 3000/.test(it.t) && !/12345678/.test(it.t) && b10Leaks().length === 0;
+        const st = b10SelfTest();
+        HUB_CARDS.settings.push(function brokenCard() { throw new Error('kaputt'); }); TAB = 'settings'; render(); render(); const diag = /kaputt/.test(document.body.textContent); HUB_CARDS.settings.pop(); delete B10_ERR.brokenCard;
+        const h = hubTool('hide_card', { card: 'giftCard' }), hid = S.settings.hideCards.includes('giftCard'); hubTool('show_card', { card: 'Geschenkeliste' }); const shown = !S.settings.hideCards.includes('giftCard');
+        document.querySelector('[data-act=b10Big]').click(); const big = document.documentElement.classList.contains('b10-big');
+        S.settings.cardSeen = { networkCard: H.add(t, -40) }; B10_ACT.add('networkCard'); S.settings.cardUse = {}; const unused = b10Unused().some(x => x[0] === 'networkCard');
+        const day = /Guten Morgen/.test(b10DayText());
+        return { more, tagged, news, newsGone, priv, masked, st: st.cards > 50 && st.errors === 0, diag, h: /ausgeblendet/.test(h), hid, shown, big, unused, day };
+      });
+      ok(r.more && r.tagged && r.news && r.newsGone, 'Karten-Budget, Kennzeichnung, Neuigkeiten', r);
+      ok(r.priv && r.masked, 'Datenschutz-Wächter findet und maskiert IBAN/Kundennummer', r);
+      ok(r.st && r.diag && r.h && r.hid && r.shown && r.big && r.unused && r.day, 'Selbsttest, Diagnose, Werkzeuge, Großschrift, Ungenutzt, Vorlesetext', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
