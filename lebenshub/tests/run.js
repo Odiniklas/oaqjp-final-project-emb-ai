@@ -661,6 +661,26 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('30) Ausbaustufe 16: Annahmen, Leitfaden, ICE, Konflikt-Check, Lean Canvas, Pitch, Abbruch-Kriterien, Risiken, Retro');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        S.lists.u = [{ id: 'i1', n: 'Lastgang-Check', s: 0 }, { id: 'i2', n: 'Andere Idee', s: 1 }]; save(); TAB = 'startup'; render();
+        const cards = ['.b16-hyp', '.b16-guide', '.b16-ideas', '.b16-canvas', '.b16-pitch', '.b16-kill', '.b16-risk'].every(s => !!document.querySelector(s));
+        const u = S.lists.u[1]; u.ice = { i: 8, c: 8, e: 8 }; S.lists.u[0].ice = { i: 2, c: 2, e: 2 }; render();
+        const first = /Andere Idee/.test(document.querySelector('.b16-idea').textContent), ice = b16Ice(u) === 8;
+        document.querySelector('[data-act=b16Ice][data-id=i1][data-k=i]').click(); const iceUp = S.lists.u[0].ice.i === 3;
+        b16Canvas().problem = 'Hohe Leistungspreise'; const md = /## Problem \(Top 3\)\nHohe Leistungspreise/.test(b16CanvasMd());
+        const k = b16Kill(), kill = k.length === 1 && k[0].by === '2027-06-30';
+        const rk = b16Risk(); document.querySelector('[data-act=b16RP]').click(); const riskOk = rk.some(x => x.p !== 2 || x.p === 3);
+        S.hyp[0].st = 1; const wt = /Annahmen geprüft: 1\/2/.test(b2WeekText());
+        return { cards, first, ice, iceUp, md, kill, riskOk, wt };
+      });
+      ok(r.cards && r.first && r.ice && r.iceUp, 'Gründungs-Karten, ICE-Sortierung und Bewertung', r);
+      ok(r.md && r.kill && r.riskOk && r.wt, 'Canvas-Export, Abbruch-Kriterium, Risiko, Wochenbericht', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

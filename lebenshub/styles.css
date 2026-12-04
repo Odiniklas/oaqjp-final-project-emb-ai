@@ -463,3 +463,8 @@ html.b10-big{font-size:118%}
 /* Ausbaustufe 15 */
 .b15-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.b15-acts .chip{font-size:.75rem;padding:3px 8px;min-height:28px}.b15-follow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .b15-set>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}.b15-set[open]>summary{margin-bottom:8px}
+/* Ausbaustufe 16 */
+.b16-st1 .t{border-left:3px solid #2e7d32;padding-left:8px}.b16-st2 .t{border-left:3px solid #d9534f;padding-left:8px;opacity:.75}
+.b16-ol{margin:6px 0 6px 20px;padding:0;line-height:1.5}.b16-idea{padding:8px 0;border-bottom:1px solid var(--bd)}.b16-idea .t{margin-bottom:6px}
+.b16-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}.b16-cell{text-align:left;border:1px dashed var(--bd);border-radius:10px;padding:8px;background:none;color:inherit;font:inherit;cursor:pointer;min-height:70px}.b16-cell.on{border-style:solid}.b16-cell b{display:block;font-size:.8rem}.b16-cell span{font-size:.82rem;color:var(--mu,#667)}
+.b16-pitch textarea{width:100%;box-sizing:border-box}
