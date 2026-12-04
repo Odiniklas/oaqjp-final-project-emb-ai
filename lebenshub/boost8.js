@@ -90,15 +90,16 @@ function topCostCard() {
 BOOST_TOOLS.push({ name: 'set_savings_rate', description: 'Monatliche Sparrate (€) und optional erwartete Rendite (%) für das Millionen-Ziel setzen.', input_schema: { type: 'object', additionalProperties: false, required: ['rate'], properties: { rate: { type: 'number' }, ret: { type: 'number' } } } },
   { name: 'add_gift', description: 'Geschenkidee speichern (nur Rolle, keine Namen), z. B. „Mutter – Kochbuch“.', input_schema: { type: 'object', additionalProperties: false, required: ['text'], properties: { text: { type: 'string' } } } });
 function b8Tool(name, x) {
-  if (name === 'set_savings_rate') { const r = Number(x.rate); if (!(r >= 0 && r < 100000)) return 'Ungültige Sparrate.'; const M = bxMio(); M.rate = r; if (Number(x.ret) > 0 && Number(x.ret) < 20) M.ret = Number(x.ret); save(); return 'Sparrate ' + r + ' €/Monat gesetzt.'; }
-  if (name === 'add_gift') { const s = String(x.text || '').trim().slice(0, 120); if (!s) return 'Text fehlt.'; b8Gifts().push({ id: uid(), n: s, done: false }); save(); return 'Geschenkidee gespeichert.'; }
+  const R = m => ({ label: m, result: m });
+  if (name === 'set_savings_rate') { const r = Number(x.rate); if (!(r >= 0 && r < 100000)) return R('⚠︎ Ungültige Sparrate'); const M = bxMio(); M.rate = r; if (Number(x.ret) > 0 && Number(x.ret) < 20) M.ret = Number(x.ret); return R('💶 Sparrate ' + r + ' €/Monat gesetzt'); }
+  if (name === 'add_gift') { const s = String(x.text || '').trim().slice(0, 120); if (!s) return R('⚠︎ Text fehlt'); b8Gifts().push({ id: uid(), n: s, done: false }); return R('🎁 Geschenkidee gespeichert'); }
   return null;
 }
 function b8Act(act, b) {
   switch (act) {
     case 'b8Tax': { const T = b8Tax(), i = +b.dataset.v; T.done = T.done.includes(i) ? T.done.filter(x => x !== i) : T.done.concat(i); save(); return true; }
     case 'b8Gift': { const g = b8Gifts().find(x => x.id === b.dataset.id); if (g) { g.done = !g.done; save(); } return true; }
-    case 'b8GiftAdd': { const i = $('b8G'), s = ((i && i.value) || '').trim(); if (s) { b8Tool('add_gift', { text: s }); } return true; }
+    case 'b8GiftAdd': { const i = $('b8G'), s = ((i && i.value) || '').trim(); if (s) { b8Tool('add_gift', { text: s }); save('Gespeichert'); } return true; }
     case 'b8Cut': { const I = life().items.map(it => ({ it, m: lifeMonthly(it) })).filter(x => x.m > 0).sort((a, b) => b.m - a.m).slice(0, 5);
       const txt = 'Prüfe meine 5 größten Fixkosten auf Sparpotenzial (Tarifwechsel, Kündigung, Bündeln). Keine Vertragsnummern nötig:\n' + I.map(x => '- ' + x.it.name + (x.it.provider ? ' (' + x.it.provider + ')' : '') + ': ' + Math.round(x.m) + ' €/Monat' + (x.it.notice ? ', Kündigung ' + x.it.notice : '')).join('\n');
       TAB = 'chat'; render(); setTimeout(() => { const c = $('chatIn'); if (c) { c.value = txt; c.focus(); } }, 50); return true; }

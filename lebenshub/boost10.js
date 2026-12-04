@@ -92,9 +92,9 @@ BOOST_TOOLS.push({ name: 'hide_card', description: 'Eine Karte im Hub ausblenden
   { name: 'show_card', description: 'Eine ausgeblendete Karte wieder anzeigen.', input_schema: { type: 'object', additionalProperties: false, required: ['card'], properties: { card: { type: 'string' } } } });
 function b10Tool(name, x) {
   if (name !== 'hide_card' && name !== 'show_card') return null;
-  const c = String(x.card || ''), row = B3_CARDS.find(r => r[0] === c || r[1].toLowerCase() === c.toLowerCase()); if (!row) return 'Unbekannte Karte.';
-  const H0 = new Set(S.settings.hideCards || []); if (name === 'hide_card') H0.add(row[0]); else H0.delete(row[0]); S.settings.hideCards = Array.from(H0); save();
-  return row[1] + (name === 'hide_card' ? ' ausgeblendet.' : ' wieder sichtbar.');
+  const c = String(x.card || ''), row = B3_CARDS.find(r => r[0] === c || r[1].toLowerCase() === c.toLowerCase()); if (!row) return { label: '⚠︎ Unbekannte Karte: ' + c, result: 'unbekannt' };
+  const H0 = new Set(S.settings.hideCards || []); if (name === 'hide_card') H0.add(row[0]); else H0.delete(row[0]); S.settings.hideCards = Array.from(H0);
+  const m = row[1] + (name === 'hide_card' ? ' ausgeblendet' : ' wieder sichtbar'); return { label: '🗂 ' + m, result: m };
 }
 function b10Act(act, b) {
   switch (act) {

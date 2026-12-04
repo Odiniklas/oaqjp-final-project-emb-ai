@@ -490,7 +490,7 @@ async function page(browser, url, seed, extra) {
         const tool = hubTool('set_savings_rate', { rate: 750, ret: 6 }), rate = S.mio.rate === 750;
         hubTool('add_gift', { text: 'Bruder – Laufgürtel' }); const gift = S.gifts.length === 1;
         b8Tax().done = []; const tx = B8_TAX.length === 10;
-        return { months: h && Math.abs(h.months - 3000 / 1020) < 0.01, quote: h && h.quote > 0.6, lev: rk && rk.lev.length === 1, en: rk && rk.enShare > 0.5, cn: cn.length === 1, fh, risk, levTxt: lev, cancel, top, tool: /750/.test(tool), rate, gift, tx };
+        return { months: h && Math.abs(h.months - 3000 / 1020) < 0.01, quote: h && h.quote > 0.6, lev: rk && rk.lev.length === 1, en: rk && rk.enShare > 0.5, cn: cn.length === 1, fh, risk, levTxt: lev, cancel, top, tool: /750/.test(tool.label), rate, gift, tx };
       });
       ok(r.months && r.quote && r.lev && r.en && r.cn, 'Notgroschen, Sparquote, Hebel, Energie-Anteil, Kündigungsfrist berechnet', r);
       ok(r.fh && r.risk && r.levTxt && r.cancel && r.top && r.tool && r.rate && r.gift && r.tx, 'Karten, Sparraten-Werkzeug, Geschenkidee, Steuerliste', r);
@@ -542,7 +542,7 @@ async function page(browser, url, seed, extra) {
         document.querySelector('[data-act=b10Big]').click(); const big = document.documentElement.classList.contains('b10-big');
         S.settings.cardSeen = { networkCard: H.add(t, -40) }; B10_ACT.add('networkCard'); S.settings.cardUse = {}; const unused = b10Unused().some(x => x[0] === 'networkCard');
         const day = /Guten Morgen/.test(b10DayText());
-        return { more, tagged, news, newsGone, priv, masked, st: st.cards > 50 && st.errors === 0, diag, h: /ausgeblendet/.test(h), hid, shown, big, unused, day };
+        return { more, tagged, news, newsGone, priv, masked, st: st.cards > 50 && st.errors === 0, diag, h: /ausgeblendet/.test(h.label), hid, shown, big, unused, day };
       });
       ok(r.more && r.tagged && r.news && r.newsGone, 'Karten-Budget, Kennzeichnung, Neuigkeiten', r);
       ok(r.priv && r.masked, 'Datenschutz-Wächter findet und maskiert IBAN/Kundennummer', r);
