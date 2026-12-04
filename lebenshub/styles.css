@@ -507,3 +507,7 @@ button:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible,sel
 .card h2{flex-wrap:wrap;row-gap:2px}.card h2>small{margin-left:auto;max-width:100%}
 .askbar input{padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
 .fin-range{flex-wrap:wrap}
+/* Ausbaustufe 29 */
+.b29-cds{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.b29-cds div{position:relative;border:1px solid var(--bd);border-radius:12px;padding:8px 10px}.b29-cds b{font-size:1.5rem;font-variant-numeric:tabular-nums}.b29-cds small{color:var(--mut);margin-left:4px}.b29-cds span{display:block;font-size:.85rem}.b29-cds .chip{position:absolute;top:6px;right:6px;margin:0}
+.b29-prev{margin:6px 2px 0}
+.b29-wb .row{flex-wrap:wrap;gap:6px}

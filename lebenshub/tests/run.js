@@ -1049,6 +1049,43 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(45)) {
+      console.log('45) Schnell-Eingabe, Countdowns, Serie, Schnellnotiz, Tagesplan');
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const T = '2026-12-04', P = s => { const x = b29Parse(s, T); return [x.title, x.d, x.tm, x.kind].join('|'); };
+        const cases = {
+          a: P('+ Zahnarzt morgen 10 Uhr'), b: P('+Physio Mo 8:30'), c: P('+ Steuer in 2 Wochen'), d: P('+ Geschenk 24.12.'), e: P('+ Termin am 3.1.'),
+          f: P('+ Bericht 2027-02-01'), k: P('+ so machen wir das'), g: P('+ Anruf übermorgen'), h: P('+ Lesen'), i: P('+ Team Fr'), j: P('+ Team nächsten Freitag 14 Uhr')
+        };
+        const pre = b29Preview('+einkauf Milch, Eier');
+        TAB = 'today'; render(); const inp = $('askIn'); inp.value = '+ Testtermin morgen 9 Uhr'; inp.dispatchEvent(new Event('input', { bubbles: true }));
+        const prev = ($('b29Prev') || {}).textContent || '';
+        document.querySelector('[data-act=askgo]:not([data-v])').click();
+        const added = (S.lists.t || []).find(x => x.n === 'Testtermin'), stay = TAB, cleared = ($('askIn') || {}).value === '';
+        inp.value = ''; const i2 = $('askIn'); i2.value = '+einkauf Milch, Eier'; document.querySelector('[data-act=askgo]:not([data-v])').click();
+        const shop = (S.shop || []).filter(x => /Milch|Eier/.test(x.n)).length;
+        b29Cd().push({ id: 'c1', n: 'Prüfung', d: H.add(H.today(), 15) }); TAB = 'today'; render(); const cd = /15/.test((document.querySelector('.b29-cd') || {}).textContent || '');
+        S.lists.n.push({ id: 's1', n: 'A', s: 1, done: H.today() }, { id: 's2', n: 'B', s: 1, done: H.add(H.today(), -1) }, { id: 's3', n: 'C', s: 1, done: H.add(H.today(), -2) });
+        const st = b29Streak();
+        S.note = 'Zeile eins\nZeile zwei'; TAB = 'today'; render(); const before = S.lists.n.length; document.querySelector('[data-act=b29NoteSteps]').click(); const steps = S.lists.n.length - before;
+        const plan = b29PlanText();
+        return { cases, pre, prev, added: added && added.d + ' ' + added.tm, stay, cleared, shop, cd, st, steps, note: S.note, plan: /Tagesplan/.test(plan) };
+      });
+      const c = r.cases;
+      ok(c.a === 'Zahnarzt|2026-12-05|10:00|t' && c.b === 'Physio|2026-12-07|08:30|t', 'morgen 10 Uhr / Mo 8:30 → Termin', c);
+      ok(c.c === 'Steuer|2026-12-18||n' && c.d === 'Geschenk|2026-12-24||n' && c.e === 'Termin|2027-01-03||n', 'in 2 Wochen, 24.12., 3.1. (nächstes Jahr)', c);
+      ok(c.f === 'Bericht|2027-02-01||n' && c.g === 'Anruf|2026-12-06||n' && c.h === 'Lesen|||n', 'ISO-Datum, übermorgen, ohne Datum', c);
+      ok(c.k === 'so machen wir das|||n', 'kleingeschriebenes „so“ ist kein Sonntag', c.k);
+      ok(c.i === 'Team|2026-12-11||n' && c.j === 'Team|2026-12-11|14:00|t', 'heutiger Wochentag = nächste Woche', c);
+      ok(/Einkaufsliste/.test(r.pre) && /Termin.*Testtermin/.test(r.prev), 'Vorschau beim Tippen', r);
+      ok(!!r.added && r.stay === 'today' && r.cleared && r.shop === 2, 'Enter legt Termin/Einkauf an, ohne in den Chat zu springen', r);
+      ok(r.cd && r.st.n >= 3 && r.st.today, 'Countdown auf Heute, Serie zählt Tage in Folge', r);
+      ok(r.steps === 2 && r.note === '' && r.plan, 'Notiz-Zeilen werden Schritte, Tagesplan-Text', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
+
   } finally { await browser.close(); server.close(); }
   sec(0); const slow = TIMES.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
   console.log('\nDauer ' + Math.round((Date.now() - T0) / 1000) + ' s · langsamste Abschnitte: ' + slow.map(([n, ms]) => n + ') ' + (ms / 1000).toFixed(1) + ' s').join(', ') + (ONLY.size ? ' · nur ' + [...ONLY].join(',') : ''));
