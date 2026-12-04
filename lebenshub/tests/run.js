@@ -727,6 +727,28 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('33) Ausbaustufe 19: Morgen/Abend-Ritual, Wochen-Review, Routinen-Quote, Wiedervorlage, Automatik, Routine-Retter');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today();
+        const ms = b19MorningSteps().length === 5;
+        S.routines.push({ id: 'rq', n: 'Täglich lesen', freq: 'daily', every: 1, wd: 1, md: 1, time: '', start: H.add(t, -40), last: H.add(t, -3), hist: [H.add(t, -3), H.add(t, -10)] });
+        S.routines.push({ id: 'rq2', n: 'Täglich gehen', freq: 'daily', every: 1, wd: 1, md: 1, time: '', start: H.add(t, -40), last: H.add(t, -1), hist: Array.from({ length: 28 }, (_, i) => H.add(t, -i - 1)) });
+        const q = b19Rate(S.routines.find(x => x.id === 'rq')), rate = q && q.occ === 28 && q.done === 2;
+        save(); TAB = 'routines'; render(); const rc = !!document.querySelector('.b19-rate'), ac = !!document.querySelector('.b19-auto');
+        document.querySelector('[data-act=b19Half]').click(); const half = S.routines.find(x => x.id === 'rq').freq === 'weekly';
+        S.lists.n.push({ id: 'w1', n: 'Warte auf Rückmeldung Kunde', s: 0, wf: H.add(t, -9) }); const wait = b19Waiting().length === 1;
+        S.energy = {}; S.energy[t] = 2; S.settings.focusMode = false; S.settings.autoFocusDay = ''; b19Auto().energy = true; TAB = 'today'; render(); const af = S.settings.focusMode === true && /Fokus-Modus eingeschaltet/.test(JSON.stringify(S.autoLog));
+        S.settings.focusMode = false; b19Auto().evening = true; const before = JSON.stringify(S.settings.hideCards || []); render(); const restored = JSON.stringify(S.settings.hideCards || []) === before;
+        const wk = bxWeekKey(t); S.wrev = {}; for (let i = 0; i < 6; i++) b19Act('b19W', { dataset: { v: String(i) } }); const wr = S.wrev[wk].length === 6;
+        return { ms, rate, rc, ac, half, wait, af, restored, wr };
+      });
+      ok(r.ms && r.rate && r.rc && r.ac && r.half && r.wait, 'Ritual-Schritte, Routinen-Quote, seltener machen, Wiedervorlage', r);
+      ok(r.af && r.restored && r.wr, 'Automatik Energie → Fokus, Abendmodus ohne Datenänderung, Wochen-Review', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

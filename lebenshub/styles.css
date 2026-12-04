@@ -470,3 +470,5 @@ html.b10-big{font-size:118%}
 .b16-pitch textarea{width:100%;box-sizing:border-box}
 /* Ausbaustufe 18 */
 .b18-done{opacity:.55;text-decoration:line-through}
+/* Ausbaustufe 19 */
+.b19-steps{display:grid;gap:6px}.b19-step{text-align:left;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:none;color:inherit;font:inherit;cursor:pointer;min-height:44px}.b19-step.ok{opacity:.6;border-color:color-mix(in srgb,var(--ac) 60%,transparent)}
