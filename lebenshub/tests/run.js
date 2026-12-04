@@ -903,6 +903,32 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    console.log('39) Datenrobustheit: Schema, Migration, Import-Prüfung, Schnappschuss, Jahres-Tippfehler');
+    {
+      const bad = JSON.parse(JSON.stringify(FIX)); bad.wins = 'kaputt'; bad.shop = { a: 1 }; bad.settings.hideCards = ['autoCard']; delete bad.sv;
+      const { p, errs, ctx } = await page(browser, url, bad);
+      const r = await p.evaluate(() => {
+        const types = { wins: Array.isArray(S.wins), shop: Array.isArray(S.shop) }, sv = S.sv, hid = S.settings.hideCards[0];
+        TAB = 'today'; render(); TAB = 'life'; render();
+        const c1 = b25Check('{"__proto__":{"x":1},"lists":{},"routines":[]}'), c2 = b25Check('nicht json'), c3 = b25Check('{"lists":{"n":[{"id":"a","n":"DE89 3704 0044 0532 0130 00"}]},"routines":[],"wins":"x"}'), c4 = b25Check('{"a":1}');
+        S.lists.n.push({ id: 'yy', n: 'Tippfehler', d: '2062-01-01' });
+        const found = b21Scan().some(x => x.type === 'unplausibles Jahr');
+        const before = S.lists.n.length; b21Repair(); const snap = b25SnapInfo();
+        const fixedYear = !S.lists.n.find(x => x.id === 'yy').d;
+        S.lists.n = []; const ok2 = b25Restore(); const restored = S.lists.n.length;
+        TAB = 'settings'; render(); const card = !!document.querySelector('.b25-snap');
+        return { types, sv, hid, c1: c1.ok, c2: c2.ok, c3ok: c3.ok, c3w: c3.warn.length, c4: c4.ok, found, snap: !!snap, fixedYear, ok2, restored, before, card };
+      });
+      ok(r.types.wins && r.types.shop, 'falsche Feldtypen werden beim Laden repariert', r);
+      ok(r.sv >= 2 && r.hid === 'b19AutoCard', 'Migrationen laufen über die Schemaversion', r);
+      ok(!r.c1 && !r.c2 && !r.c4, 'Import lehnt __proto__, kaputtes JSON und Fremd-Dateien ab', r);
+      ok(r.c3ok && r.c3w === 2, 'Import warnt vor IBAN-Muster und falschen Typen', r);
+      ok(r.found && r.fixedYear, 'Doktor erkennt und entfernt Tippfehler-Jahr 2062', r);
+      ok(r.snap && r.ok2 && r.restored > 0 && r.card, 'Schnappschuss vor Reparatur, Wiederherstellen funktioniert', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler trotz kaputter Startdaten', errs.slice(0, 3));
+      await ctx.close();
+    }
+
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
