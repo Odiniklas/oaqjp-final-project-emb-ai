@@ -1030,6 +1030,25 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    if (sec(44)) {
+      console.log('44) Layout: Eingabezeilen einzeilig, nichts ragt aus Karten, Einzahl/Mehrzahl');
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const rows = [], over = [];
+        for (const t of TABS.map(x => x[0]).concat(['settings'])) {
+          TAB = t; render();
+          document.querySelectorAll('.askbar').forEach(a => { const i = a.querySelector('input'), b = a.querySelector('button:last-of-type'); if (i && b && i.offsetParent) { const ri = i.getBoundingClientRect(), rb = b.getBoundingClientRect(); if (Math.abs((ri.top + ri.bottom) / 2 - (rb.top + rb.bottom) / 2) > 12) rows.push(t + ':' + (i.id || '?')); } });
+          document.querySelectorAll('.card').forEach(c => { if (!c.offsetParent) return; const rc = c.getBoundingClientRect(); c.querySelectorAll('button,input,select,b,.chip').forEach(e => { if (!e.offsetParent || e.closest('[style*="overflow"],table,.b16-grid,svg')) return; const re = e.getBoundingClientRect(); if (re.width && re.right > rc.right + 2) over.push(t + ':' + (c.dataset.card || c.className.split(' ').slice(1, 2).join('')) + ':' + e.tagName + ' ' + (e.textContent || '').slice(0, 20)); }); });
+        }
+        return { rows, over: [...new Set(over)], n1: hubN(1, 'Tag', 'Tage'), n2: hubN(2, 'Tag', 'Tage'), n0: hubN(0, 'Karte', 'Karten') };
+      });
+      ok(r.rows.length === 0, 'Eingabefeld und Knopf stehen in einer Zeile', r.rows);
+      ok(r.over.length === 0, 'kein Knopf/Feld ragt über den Kartenrand (iPhone-Breite)', r.over.slice(0, 8));
+      ok(r.n1 === '1 Tag' && r.n2 === '2 Tage' && r.n0 === '0 Karten', 'Einzahl/Mehrzahl korrekt', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
+
   } finally { await browser.close(); server.close(); }
   sec(0); const slow = TIMES.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
   console.log('\nDauer ' + Math.round((Date.now() - T0) / 1000) + ' s · langsamste Abschnitte: ' + slow.map(([n, ms]) => n + ') ' + (ms / 1000).toFixed(1) + ' s').join(', ') + (ONLY.size ? ' · nur ' + [...ONLY].join(',') : ''));

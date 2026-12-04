@@ -76,7 +76,7 @@ function b19AutoCard() {
 function rescueCard() {
   const hr = new Date().getHours(); if (hr < 18) return '';
   const t = H.today(), L = (S.routines || []).filter(r => !r.claude && H.isOcc(r, t) && r.last !== t && H.state(r, t).due).slice(0, 3); if (!L.length) return '';
-  return `<section class="card b19-rescue"><h2>Heute noch offen<small>${L.length} Routinen</small></h2>${L.map(r => `<div class="row"><div class="t">${esc(r.n)}</div><button class="chip" data-act="rdone" data-id="${r.id}">✓ erledigt</button></div>`).join('')}<div class="hint">Auch eine Mini-Version zählt (2 Minuten statt 20).</div></section>`;
+  return `<section class="card b19-rescue"><h2>Heute noch offen<small>${hubN(L.length, 'Routine', 'Routinen')}</small></h2>${L.map(r => `<div class="row"><div class="t">${esc(r.n)}</div><button class="chip" data-act="rdone" data-id="${r.id}">✓ erledigt</button></div>`).join('')}<div class="hint">Auch eine Mini-Version zählt (2 Minuten statt 20).</div></section>`;
 }
 function b19Act(act, b) {
   const v = b && b.dataset.v, k = b && b.dataset.k, t = H.today();

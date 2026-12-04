@@ -31,7 +31,7 @@ function b5Spark(field, days) {
   const t = H.today(), pts = []; for (let i = days - 1; i >= 0; i--) { const d = H.add(t, -i), v = (hl().days[d] || {})[field]; if (v != null) pts.push([days - 1 - i, v]); }
   if (pts.length < 3) return '';
   const vs = pts.map(p => p[1]), lo = Math.min(...vs), hi = Math.max(...vs), W = 300, Hh = 60, sx = x => x / (days - 1) * W, sy = v => hi === lo ? Hh / 2 : Hh - 6 - (v - lo) / (hi - lo) * (Hh - 12);
-  return `<svg viewBox="0 0 ${W} ${Hh}" class="b5-spark" role="img" aria-label="Verlauf ${field} ${days} Tage, von ${vs[0]} bis ${vs[vs.length - 1]}"><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ')}"/><circle cx="${sx(pts[pts.length - 1][0]).toFixed(1)}" cy="${sy(vs[vs.length - 1]).toFixed(1)}" r="3.5" fill="var(--ac)"/></svg><div class="b5-spark-l"><span>${String(lo).replace('.', ',')}</span><span>${String(hi).replace('.', ',')}</span></div>`;
+  return `<svg viewBox="0 0 ${W} ${Hh}" class="b5-spark" role="img" aria-label="Verlauf ${field} ${hubN(days, 'Tag', 'Tage')}, von ${vs[0]} bis ${vs[vs.length - 1]}"><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ')}"/><circle cx="${sx(pts[pts.length - 1][0]).toFixed(1)}" cy="${sy(vs[vs.length - 1]).toFixed(1)}" r="3.5" fill="var(--ac)"/></svg><div class="b5-spark-l"><span>${String(lo).replace('.', ',')}</span><span>${String(hi).replace('.', ',')}</span></div>`;
 }
 function weightCard() {
   const sp = b5Spark('weight', 30); if (!sp) return '';

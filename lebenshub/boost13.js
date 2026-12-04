@@ -28,7 +28,7 @@ function b13Stats() {
 function statsCard13() {
   const s = b13Stats(); if (s.sent < 2) return '';
   return `<section class="card b13-stats"><h2>Bewerbungs-Statistik</h2><div class="b13-funnel"><div><b>${s.sent}</b><small>versandt</small></div><div><b>${s.talk}</b><small>Gespräche</small></div><div><b>${s.rej}</b><small>Absagen</small></div></div>
-    <div class="kv"><span>Gesprächsquote</span><span>${Math.round(s.rate * 100)} %</span></div>${s.resp != null ? `<div class="kv"><span>Ø bis zur Einladung</span><span>${s.resp} Tage</span></div>` : ''}
+    <div class="kv"><span>Gesprächsquote</span><span>${Math.round(s.rate * 100)} %</span></div>${s.resp != null ? `<div class="kv"><span>Ø bis zur Einladung</span><span>${hubN(s.resp, 'Tag', 'Tage')}</span></div>` : ''}
     <div class="hint">${s.sent >= 5 && s.rate < 0.15 ? 'Unter 15 %: Unterlagen schärfen oder mehr Direktkontakte statt Portale.' : 'Faustregel: 20–30 % Gesprächsquote sind gut.'}</div></section>`;
 }
 /* ---------- 4 Karriere-Entscheidung ---------- */
@@ -37,7 +37,7 @@ function b13Rank() { const K = b13Career(), tw = K.crit.reduce((s, c) => s + c.w
 function careerCard() {
   const K = b13Career(), t = H.today(), left = bxDays(t, K.by); if (left < -14) return '';
   const R = b13Rank(), filled = K.opts.filter(o => K.crit.every(c => (K.sc[o] || {})[c.n])).length;
-  return `<section class="card wide b13-car"><h2>Karriere-Entscheidung<small>bis ${H.fd(K.by)} · noch ${left} Tage</small></h2><div class="hint">Je Option 1–5 Punkte pro Kriterium (Gewicht in Klammern). Antippen erhöht, nach 5 zurück auf 1.</div>
+  return `<section class="card wide b13-car"><h2>Karriere-Entscheidung<small>bis ${H.fd(K.by)} · noch ${hubN(left, 'Tag', 'Tage')}</small></h2><div class="hint">Je Option 1–5 Punkte pro Kriterium (Gewicht in Klammern). Antippen erhöht, nach 5 zurück auf 1.</div>
     <div class="b13-mx"><table><thead><tr><th><span class="vh">Kriterium</span></th>${K.opts.map(o => `<th>${esc(o)}</th>`).join('')}</tr></thead><tbody>${K.crit.map(c => `<tr><td>${esc(c.n)} <small>(${c.w})</small></td>${K.opts.map(o => `<td><button class="chip" data-act="b13Sc" data-o="${esc(o)}" data-c="${esc(c.n)}">${(K.sc[o] || {})[c.n] || '·'}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
     ${filled ? `<div class="kv"><span>Vorne</span><span><b>${esc(R[0].o)}</b> ${R[0].v.toFixed(1)}</span></div>` : ''}
     <div class="btns"><button class="btn ghost" data-act="b13CarAsk">Mit Odi gegenprüfen</button></div></section>`;

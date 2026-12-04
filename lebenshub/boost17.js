@@ -82,7 +82,7 @@ function b17Daily() {
 }
 function dailyCard() {
   const D = b17Daily(); if (!D || !b17Tx().length) return '';
-  return `<section class="card b17-day"><h2>Tagesbudget<small>noch ${D.left} Tage</small></h2><div class="b9-q ${D.perDay < 0 ? 'b14-lo' : ''}">${b17E(Math.max(0, D.perDay))} pro Tag</div><div class="hint">Frei verfügbar ${b17E(D.free)} (Netto − Fixkosten − Sparrate), davon schon ${b17E(D.varSpent)} ausgegeben.${D.perDay < 0 ? ' Monat überzogen – Rest aus dem Puffer, nicht aus der Sparrate.' : ''}</div></section>`;
+  return `<section class="card b17-day"><h2>Tagesbudget<small>noch ${hubN(D.left, 'Tag', 'Tage')}</small></h2><div class="b9-q ${D.perDay < 0 ? 'b14-lo' : ''}">${b17E(Math.max(0, D.perDay))} pro Tag</div><div class="hint">Frei verfügbar ${b17E(D.free)} (Netto − Fixkosten − Sparrate), davon schon ${b17E(D.varSpent)} ausgegeben.${D.perDay < 0 ? ' Monat überzogen – Rest aus dem Puffer, nicht aus der Sparrate.' : ''}</div></section>`;
 }
 /* ---------- 10 Monatsbericht ---------- */
 function b17Report() {

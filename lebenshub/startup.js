@@ -153,7 +153,7 @@ function rtView(id) {
 }
 function startupView() {
   const t = H.today();
-  const ms = SU_MS.map(([d, l]) => { const n = suDays(d); const past = n < 0; return `<div style="display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--bd);${past ? 'opacity:.5' : ''}"><b style="min-width:84px;font-size:13px">${esc(H.fdy ? H.fdy(d) : d)}</b><span style="flex:1;font-size:14px">${esc(l)}</span><span class="chip" style="cursor:default">${past ? 'vorbei' : n === 0 ? 'heute' : 'in ' + n + ' T'}</span></div>`; }).join('');
+  const ms = SU_MS.map(([d, l]) => { const n = suDays(d); const past = n < 0; return `<div style="display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--bd);${past ? 'opacity:.5' : ''}"><b style="min-width:84px;font-size:13px">${esc(H.fdy ? H.fdy(d) : d)}</b><span style="flex:1;min-width:0;font-size:14px">${esc(l)}</span><span class="chip" style="cursor:default;flex:none">${past ? 'vorbei' : n === 0 ? 'heute' : 'in ' + n + ' T'}</span></div>`; }).join('');
   const next = SU_MS.find(([d]) => suDays(d) >= 0);
   const hero = `<section class="card wide"><h2>🚀 Startup · Der Weg<small>Ziel: 1 Mio. € bis 31.12.2033</small></h2>
     <div class="hint">Energie-Projektentwicklung (EnHyTech, Region Roth). Vier Phasen, zwei Gates, klare nächste Schritte. Zeitbudget: 4 Std. pro Woche neben dem Job, ein Meilenstein pro Monat.</div>

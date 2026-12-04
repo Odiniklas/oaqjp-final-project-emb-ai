@@ -20,7 +20,7 @@ function b18Due() { const t = H.today(); return b18Ppl().map(p => ({ p, due: p.l
 function pplCard() {
   const P = b18Ppl(), D = b18Due();
   return `<section class="card b18-ppl"><h2>Menschen pflegen<small>${D.length} melden sich gern mal wieder</small></h2><div class="hint">Privat, nur Rollen (z. B. „Bruder“, „Studienfreund Leipzig“).</div>
-    ${P.map(p => { const due = p.last ? H.add(p.last, p.every) : ''; return `<div class="row"><div class="t">${esc(p.n)}<small>alle ${p.every} Tage${p.last ? ' · zuletzt ' + H.fd(p.last) : ''}${!due || due <= H.today() ? ' · jetzt dran' : ''}</small></div><button class="chip" data-act="b18Met" data-id="${p.id}">✓ Kontakt</button></div>`; }).join('')}
+    ${P.map(p => { const due = p.last ? H.add(p.last, p.every) : ''; return `<div class="row"><div class="t">${esc(p.n)}<small>alle ${hubN(p.every, 'Tag', 'Tage')}${p.last ? ' · zuletzt ' + H.fd(p.last) : ''}${!due || due <= H.today() ? ' · jetzt dran' : ''}</small></div><button class="chip" data-act="b18Met" data-id="${p.id}">✓ Kontakt</button></div>`; }).join('')}
     <div class="btns"><button class="btn ghost" data-act="b18PplAdd">+ Person (Rolle)</button></div></section>`;
 }
 function pplTodayCard() { const D = b18Due(); if (!D.length) return ''; const x = D[0]; return `<section class="card b18-pt"><h2>Melde dich bei: ${esc(x.p.n)}</h2><div class="hint">Eine kurze Nachricht reicht.</div><div class="btns"><button class="btn ghost" data-act="b18Met" data-id="${x.p.id}">Erledigt</button></div></section>`; }

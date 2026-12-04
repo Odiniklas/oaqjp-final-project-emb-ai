@@ -65,7 +65,7 @@ function heatCard() {
   const m = b9DoneByDay(), t = H.today(), start = H.add(bxWeekKey(t), -77); let tot = 0, cells = '';
   for (let w = 0; w < 12; w++) for (let d = 0; d < 7; d++) { const day = H.add(start, w * 7 + d), v = day > t ? -1 : (m[day] || 0); if (v > 0) tot += v; cells += `<i class="l${v < 0 ? 'x' : Math.min(4, v)}" style="grid-column:${w + 1};grid-row:${d + 1}" title="${H.fd(day)}: ${Math.max(0, v)}"></i>`; }
   if (!tot) return '';
-  return `<section class="card b9-heat"><h2>Erledigt · 12 Wochen<small>${tot} Einträge</small></h2><div class="b9-grid" role="img" aria-label="${tot} erledigte Einträge in 12 Wochen">${cells}</div></section>`;
+  return `<section class="card b9-heat"><h2>Erledigt · 12 Wochen<small>${hubN(tot, 'Eintrag', 'Einträge')}</small></h2><div class="b9-grid" role="img" aria-label="${tot} erledigte Einträge in 12 Wochen">${cells}</div></section>`;
 }
 /* ---------- 6 Energie-Check-in ---------- */
 function b9Energy() { if (!S.energy || typeof S.energy !== 'object') S.energy = {}; return S.energy; }

@@ -39,7 +39,7 @@ function compCard() {
 function planCard11() {
   if (!b11Active()) return '';
   const P = b11Plan(), E = b11E(), t = H.today(), min = Object.keys(E.min).filter(d => d >= H.add(t, -6)).reduce((s, d) => s + E.min[d], 0);
-  return `<section class="card wide b11-plan"><h2>Endspurt-Plan<small>noch ${b11Left()} Tage · ${min} Min. diese Woche</small></h2>${P.slice(0, 16).map(x => `<div class="kv b11-${x.kind}${x.d === t ? ' b11-now' : ''}"><span>${H.fd(x.d)}</span><span>${esc(x.what)}</span></div>`).join('')}</section>`;
+  return `<section class="card wide b11-plan"><h2>Endspurt-Plan<small>noch ${hubN(b11Left(), 'Tag', 'Tage')} · ${min} Min. diese Woche</small></h2>${P.slice(0, 16).map(x => `<div class="kv b11-${x.kind}${x.d === t ? ' b11-now' : ''}"><span>${H.fd(x.d)}</span><span>${esc(x.what)}</span></div>`).join('')}</section>`;
 }
 /* ---------- 3+4 Heute + Timer ---------- */
 let b11Run = null;

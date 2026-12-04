@@ -61,7 +61,7 @@ if (typeof b21Scan === 'function') {
 function snapCard() {
   const I = b25SnapInfo(); if (!I) return '';
   return `<section class="card b25-snap"><h2>Schnappschuss<small>${esc(new Date(I.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</small></h2>
-    <div class="hint">Vor „${esc(I.why)}“ gesichert · ${I.n} Einträge. Übersteht Neuladen; wird beim nächsten riskanten Schritt überschrieben.</div>
+    <div class="hint">Vor „${esc(I.why)}“ gesichert · ${hubN(I.n, 'Eintrag', 'Einträge')}. Übersteht Neuladen; wird beim nächsten riskanten Schritt überschrieben.</div>
     <div class="row"><button class="btn sm ghost" data-act="b25Restore">Wiederherstellen</button><button class="btn sm ghost" data-act="b25Drop">Verwerfen</button></div></section>`;
 }
 HUB_ACTS.push((act) => {
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!r.ok) return toast('Import abgelehnt: ' + r.errs.join(', '));
         const go = () => { b25Snap('Import'); _imp(file); };
         if (!r.warn.length) return go();
-        openDlg(`<h3>Import prüfen</h3><div class="hint">${r.stats.entries} Einträge in ${r.stats.lists} Listen, ${r.stats.routines} Routinen.</div>${r.warn.map(w => `<div class="hint warn">${esc(w)}</div>`).join('')}<div class="btns"><button class="btn" value="ok">Trotzdem importieren</button><button class="btn ghost" value="cancel" formnovalidate>Abbrechen</button></div>`, go);
+        openDlg(`<h3>Import prüfen</h3><div class="hint">${hubN(r.stats.entries, 'Eintrag', 'Einträge')} in ${r.stats.lists} Listen, ${hubN(r.stats.routines, 'Routine', 'Routinen')}.</div>${r.warn.map(w => `<div class="hint warn">${esc(w)}</div>`).join('')}<div class="btns"><button class="btn" value="ok">Trotzdem importieren</button><button class="btn ghost" value="cancel" formnovalidate>Abbrechen</button></div>`, go);
       };
       rd.readAsText(file);
     };

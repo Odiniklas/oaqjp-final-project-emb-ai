@@ -36,7 +36,7 @@ function b10Unused() {
 }
 function unusedCard() {
   const L = b10Unused(); if (!L.length) return '';
-  return `<section class="card b10-unused"><h2>Weniger ist mehr<small>${L.length} Karten ungenutzt</small></h2><div class="hint">Diese Karten hast du seit über 3 Wochen nicht angetippt. Ausblenden? (In Einstellungen → Karten jederzeit zurückholen.)</div>
+  return `<section class="card b10-unused"><h2>Weniger ist mehr<small>${hubN(L.length, 'Karte', 'Karten')} ungenutzt</small></h2><div class="hint">Diese Karten hast du seit über 3 Wochen nicht angetippt. Ausblenden? (In Einstellungen → Karten jederzeit zurückholen.)</div>
     <div class="b3-toggles">${L.map(([f, l]) => `<button class="chip" data-act="b3Card" data-v="${f}">○ ${esc(l)}</button>`).join('')}</div></section>`;
 }
 function diagCard() {
@@ -65,7 +65,7 @@ function b10Leaks() {
 }
 function privacyCard() {
   const L = b10Leaks(); if (!L.length) return '';
-  return `<section class="card wide b10-priv"><h2>Datenschutz<small>${L.length} Einträge</small></h2><div class="hint warn">Hier stehen vermutlich Konto-, IBAN- oder Vertragsnummern. Die gehören nicht in den Hub.</div>
+  return `<section class="card wide b10-priv"><h2>Datenschutz<small>${hubN(L.length, 'Eintrag', 'Einträge')}</small></h2><div class="hint warn">Hier stehen vermutlich Konto-, IBAN- oder Vertragsnummern. Die gehören nicht in den Hub.</div>
     ${L.slice(0, 4).map(x => `<div class="row"><div class="t">${esc(x.it.n || x.it.name)}<small>${esc(b10Mask(x.it.t || x.it.note || ''))}</small></div></div>`).join('')}
     <div class="btns"><button class="btn" data-act="b10Mask">Alle maskieren (letzte Ziffern bleiben)</button></div></section>`;
 }
@@ -101,7 +101,7 @@ function b10Act(act, b) {
     case 'b10News': S.settings.newsSeen = 'r10'; save(); return true;
     case 'b10Big': S.settings.bigText = !S.settings.bigText; save(S.settings.bigText ? 'Großschrift an' : 'Normale Schrift'); return true;
     case 'b10Max': return true;
-    case 'b10Test': { const r = b10SelfTest(); toast(`Selbsttest: ${r.cards} Karten, ${r.errors} Fehler, ${r.fixed} repariert, ${r.kb} KB, ${r.leaks} Datenschutz-Funde`); if (r.fixed) save(); else render(); return true; }
+    case 'b10Test': { const r = b10SelfTest(); toast(`Selbsttest: ${hubN(r.cards, 'Karte', 'Karten')}, ${r.errors} Fehler, ${r.fixed} repariert, ${r.kb} KB, ${r.leaks} Datenschutz-Funde`); if (r.fixed) save(); else render(); return true; }
     case 'b10Mask': { let n = 0; b10Leaks().forEach(({ it }) => { ['n', 't', 'note', 'provider', 'name'].forEach(f => { if (typeof it[f] === 'string') { const m = b10Mask(it[f]); if (m !== it[f]) { it[f] = m; n++; } } }); }); save(n + ' Felder maskiert'); return true; }
     case 'b10Read': { const s = b10DayText(); if (ART.tts) ART.tts.speak(s.slice(0, 1900), { voice: 'rounded' }).catch(() => toast('Vorlesen nicht möglich')); else { const u = new SpeechSynthesisUtterance(s); u.lang = 'de-DE'; speechSynthesis.cancel(); speechSynthesis.speak(u); } return true; }
   }

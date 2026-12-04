@@ -27,7 +27,7 @@ function knowQualityCard() {
   const K = typeof know === 'function' ? know() : []; if (!K.length) return '';
   const noTag = K.filter(k => !(k.tags || []).length), thin = K.filter(k => (k.summary || '').length < 60 && !(k.points || []).length), dup = b7TagDupes();
   if (!noTag.length && !thin.length && !dup.length) return '';
-  return `<section class="card b7-kq"><h2>Wissens-Qualität<small>${K.length} Einträge</small></h2>
+  return `<section class="card b7-kq"><h2>Wissens-Qualität<small>${hubN(K.length, 'Eintrag', 'Einträge')}</small></h2>
     <div class="kv"><span>ohne Schlagworte</span><span>${noTag.length}</span></div><div class="kv"><span>sehr knapp (ohne Kernaussagen)</span><span>${thin.length}</span></div>
     ${dup.length ? `<div class="hint">Gleiche Schlagworte in mehreren Schreibweisen: ${dup.map(g => esc(g.join(' / '))).join(' · ')}</div><div class="btns"><button class="btn ghost" data-act="b7Tags">${dup.length} vereinheitlichen</button></div>` : ''}
     ${thin.slice(0, 3).map(k => `<div class="row"><button class="t" data-act="kopen" data-id="${k.id}">${esc(k.title)}<small>knapp – mit Odi ergänzen</small></button></div>`).join('')}</section>`;
@@ -45,7 +45,7 @@ function memoryCard() {
   const by = {}; F.forEach(f => { by[f.kind || 'Fakt'] = (by[f.kind || 'Fakt'] || 0) + 1; });
   const old = F.filter(f => f.at && bxDays(String(f.at).slice(0, 10), H.today()) > 120);
   return `<section class="card"><h2>Odis Gedächtnis<small>${F.length} Fakten</small></h2><div class="hint">${Object.entries(by).map(([k, v]) => esc(k) + ': ' + v).join(' · ')}</div>
-    ${old.length ? `<div class="hint">${old.length} Einträge älter als 4 Monate – kurz prüfen, ob sie noch stimmen:</div>${old.slice(0, 4).map(f => `<div class="b6-dec-it">${esc(f.text)}<small>${H.fd(String(f.at).slice(0, 10))}</small></div>`).join('')}` : ''}</section>`;
+    ${old.length ? `<div class="hint">${hubN(old.length, 'Eintrag', 'Einträge')} älter als 4 Monate – kurz prüfen, ob sie noch stimmen:</div>${old.slice(0, 4).map(f => `<div class="b6-dec-it">${esc(f.text)}<small>${H.fd(String(f.at).slice(0, 10))}</small></div>`).join('')}` : ''}</section>`;
 }
 /* ---------- 6 Geschichte des Tages ---------- */
 function storyDayCard() {
@@ -68,7 +68,7 @@ function b7KnowMd() {
 }
 function exportKnowCard() {
   const K = typeof know === 'function' ? know() : []; if (!K.length) return '';
-  return `<section class="card"><h2>Wissen exportieren<small>${K.length} Einträge</small></h2><div class="hint">Alles Wissen als eine Markdown-Datei – lesbar in jeder Notiz-App, unabhängig vom Hub.</div><div class="btns"><button class="btn ghost" data-act="b7Md">Als Markdown speichern</button></div></section>`;
+  return `<section class="card"><h2>Wissen exportieren<small>${hubN(K.length, 'Eintrag', 'Einträge')}</small></h2><div class="hint">Alles Wissen als eine Markdown-Datei – lesbar in jeder Notiz-App, unabhängig vom Hub.</div><div class="btns"><button class="btn ghost" data-act="b7Md">Als Markdown speichern</button></div></section>`;
 }
 /* ---------- 9 Neu seit letztem Besuch ---------- */
 let b7Seen = null;

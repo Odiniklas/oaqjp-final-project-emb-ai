@@ -14,6 +14,8 @@ function hubChat(txt) { TAB = 'chat'; render(); setTimeout(() => { const c = $('
 function hubCopy(txt, msg) { return copyText(txt).then(ok => { if (ok) toast(msg || 'Kopiert'); else openDlg(`<h3>Zum Kopieren</h3><textarea rows="12" readonly>${esc(txt)}</textarea><div class="btns"><button class="btn" value="ok">Schließen</button></div>`, () => {}); return ok; }); }
 /* Enter in Feldern mit data-enter="<Selektor>" klickt den passenden Knopf – ersetzt sieben Einzel-Handler. */
 document.addEventListener('keydown', e => { const sel = e.target && e.target.dataset && e.target.dataset.enter; if (sel && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const bt = document.querySelector(sel); if (bt) bt.click(); } });
+/* Zahl + richtig gebeugtes Wort: hubN(1, 'Tag', 'Tage') → „1 Tag“ (Stufe 28) */
+function hubN(n, one, many) { return n + ' ' + (Math.abs(+n) === 1 ? one : many); }
 const bxList = k => (typeof C !== 'undefined' ? C.find(c => c.k === k) : null);
 const bxDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 

@@ -54,7 +54,7 @@ function monthlyFinCard() {
   const t = H.today(), day = +t.slice(8, 10), F = fin(); if (day > 5 || !F.accounts.length) return '';
   const last = F.history.length ? F.history.map(h => h.d).sort().pop() : '';
   if (last && last.slice(0, 7) === t.slice(0, 7)) return '';
-  return `<section class="card wide b8-month"><h2>Monatsanfang: Stände eintragen<small>${F.accounts.length} Konten</small></h2><div class="hint">Letzter Stand: ${last ? H.fd(last) : 'noch keiner'}. Ein Foto oder Screenshot je Depot reicht – Odi liest die Werte aus.</div><div class="btns"><button class="btn ghost" data-act="tab" data-v="money">Zu den Finanzen</button></div></section>`;
+  return `<section class="card wide b8-month"><h2>Monatsanfang: Stände eintragen<small>${F.accounts.length} ${F.accounts.length === 1 ? "Konto" : "Konten"}</small></h2><div class="hint">Letzter Stand: ${last ? H.fd(last) : 'noch keiner'}. Ein Foto oder Screenshot je Depot reicht – Odi liest die Werte aus.</div><div class="btns"><button class="btn ghost" data-act="tab" data-v="money">Zu den Finanzen</button></div></section>`;
 }
 /* ---------- 7 Kündigungs-Wächter ---------- */
 function b8NoticeMonths(s) { const m = String(s || '').match(/(\d+)\s*(Monat|Woche)/i); return m ? (/Woche/i.test(m[2]) ? +m[1] / 4.3 : +m[1]) : 0; }
@@ -73,7 +73,7 @@ function b8Gifts() { if (!Array.isArray(S.gifts)) S.gifts = []; return S.gifts; 
 function giftCard() {
   const t = H.today(), md = t.slice(5); if (md < '11-15' || md > '12-24') return '';
   const G = b8Gifts(), open = G.filter(g => !g.done).length, dl = bxDays(t, t.slice(0, 4) + '-12-24');
-  return `<section class="card b8-gift"><h2>Geschenke<small>${open} offen · noch ${dl} Tage</small></h2>
+  return `<section class="card b8-gift"><h2>Geschenke<small>${open} offen · noch ${hubN(dl, 'Tag', 'Tage')}</small></h2>
     ${G.map(g => `<label class="b8-chk"><input type="checkbox" data-act="b8Gift" data-id="${g.id}" ${g.done ? 'checked' : ''}> ${esc(g.n)}</label>`).join('') || '<div class="hint">Noch leer. Nur Rolle + Idee, z. B. „Bruder – Laufgürtel“.</div>'}
     <div class="askbar"><input id="b8G" data-enter='[data-act=b8GiftAdd]' placeholder="Für wen – Idee"><button class="btn ghost" data-act="b8GiftAdd">+</button></div></section>`;
 }
