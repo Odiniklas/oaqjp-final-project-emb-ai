@@ -497,6 +497,33 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('23) Ausbaustufe 9: Rückgängig, Morgen vorbereiten, Karteikarten, Erledigt-Kalender, Energie, Fokus-Modus, Monatsrückblick');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(async () => {
+        const t = H.today();
+        b9Last = b9Snap();
+        const before = S.lists.n.length; S.lists.n.push({ id: 'u1', n: 'Undo-Test', s: 0 }); save();
+        const added = S.lists.n.length === before + 1; b9Undo(); const undone = S.lists.n.length === before;
+        S.lists.n.push({ id: 'tm1', n: 'Morgen A', s: 0 }); save();
+        S.tomorrow = { d: t, ids: ['tm1'] }; save(); TAB = 'today'; render(); const tm = /Deine 3 für heute/.test(document.body.textContent);
+        S.cards = [{ id: 'c1', q: 'Was ist ein Meilenstein?', a: 'Ereignis ohne Dauer', box: 0, due: t }];
+        TAB = 'learn'; render(); const fc = !!document.querySelector('.b9-fc');
+        document.querySelector('[data-act=b9Flip]').click(); document.querySelector('[data-act=b9Grade][data-v="1"]').click();
+        const graded = S.cards[0].box === 1 && S.cards[0].due === H.add(t, 1);
+        S.lists.n.push({ id: 'h1', n: 'x', s: 1, done: t }); save(); TAB = 'routines'; render(); const heat = !!document.querySelector('.b9-heat');
+        b9Energy()[t] = 4; const en = /Energie Ø 4/.test(b2WeekText());
+        S.settings.focusMode = true; TAB = 'today'; render(); const fm = !document.querySelector('.b7-ins') && !!document.querySelector('.b9-fm');
+        S.settings.focusMode = false; save();
+        const mr = /Monatsrückblick/.test(b9MonthText().text);
+        TAB = 'settings'; render(); const uc = /Rückgängig/.test(document.body.textContent);
+        return { added, undone, tm, fc, graded, heat, en, fm, mr, uc };
+      });
+      ok(r.added && r.undone, 'Rückgängig stellt Liste wieder her', r);
+      ok(r.tm && r.fc && r.graded && r.heat && r.en && r.fm && r.mr && r.uc, 'Morgen-3, Karteikarten, Kalender, Energie, Fokus-Modus, Rückblick', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
