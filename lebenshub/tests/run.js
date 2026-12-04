@@ -706,6 +706,27 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('32) Ausbaustufe 18: Haushalt, Menschen, Einkauf, Essensplan, Erlebnisse, Saison, Käufe, Verliehen, Wochenende, Werkzeuge');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today(); S.settings.houseDone = 0; save(); TAB = 'life'; render();
+        const cards = ['.b18-shop', '.b18-ppl', '.b18-meals', '.b18-buys', '.b18-bucket', '.b18-lent', '.b18-house'].map(s => !!document.querySelector(s));
+        const r0 = S.routines.length; document.querySelector('[data-act=b18HouseAll]').click(); const house = S.routines.length === r0 + 6 && S.routines.some(x => x.n === 'Bettwäsche wechseln' && x.every === 2);
+        const sh = b18Tool('add_shopping', { items: 'Skyr, Haferflocken; Eier' }), shop = S.shop.length === 3 && /3 auf/.test(sh.label);
+        TAB = 'life'; render(); document.querySelector('[data-act=b18ShopT]').click(); document.querySelector('[data-act=b18ShopClr]').click(); const clr = S.shop.length === 2;
+        const cp = b18Tool('contacted_person', { role: 'Bruder', every_days: 14 }), ppl = S.ppl.length === 1 && S.ppl[0].last === t && b18Due().length === 0;
+        S.ppl.push({ id: 'pp2', n: 'Studienfreund', every: 30, last: H.add(t, -40) }); const due = b18Due().length === 1;
+        S.buys = [{ id: 'k', n: 'Kopfhörer', d: H.add(t, -12), ret: H.add(t, 2), warr: H.add(t, 700) }]; save(); TAB = 'today'; render(); const ret = !!document.querySelector('.b18-rt') || !!document.querySelector('[data-card=returnTodayCard]');
+        S.seas = {}; const seasOk = Array.isArray(b18SeasDue());
+        S.bucket = [{ id: 'b1', n: 'Schlittschuhlaufen', season: 'Winter', done: '' }];
+        return { cards: cards.every(Boolean), cardList: cards, house, shop, clr, ppl, due, ret, seasOk };
+      });
+      ok(r.cards && r.house && r.shop && r.clr, 'Leben-Karten, Haushalt-Routinen, Einkaufsliste', r);
+      ok(r.ppl && r.due && r.ret && r.seasOk, 'Menschen pflegen, Rückgabe-Hinweis, Saison', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
