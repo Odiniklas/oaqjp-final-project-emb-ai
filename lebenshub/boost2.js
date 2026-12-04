@@ -95,7 +95,7 @@ function b2Journal() { if (!S.journal || typeof S.journal !== 'object') S.journa
 function journalCard() {
   const hr = new Date().getHours(), t = H.today(), J = b2Journal();
   if (hr < 18 && !J[t]) return '';
-  return `<section class="card b2-journal"><h2>Tagesabschluss<small>${J[t] ? 'notiert' : 'eine Zeile'}</small></h2>
+  return `<section class="card b2-journal"><h2>Tagesabschluss<small>${J[t] ? 'notiert' : 'eine Zeile'}${typeof b3Streak === 'function' && b3Streak() > 1 ? ' · ' + b3Streak() + ' Tage in Folge' : ''}</small></h2>
     ${J[t] ? `<div class="hint">„${esc(J[t])}“</div>` : `<div class="hint">Was hat heute geklappt – oder was nimmst du mit?</div><div class="askbar"><input id="b2Jin" type="text" maxlength="240" placeholder="z. B. Heideck-Rechnung fertig, zu spät ins Bett" autocomplete="off"><button class="btn" data-act="b2Jsave">Speichern</button></div>`}</section>`;
 }
 

@@ -6,7 +6,7 @@
    Daten: S.archive = [{k, it, at}], S.prio = {wk, ids}, S.exam = {name, date, log:[JJJJ-MM-TT]}, S.settings.backupAt, S.mio */
 'use strict';
 const HUB_CARDS = {}, HUB_ACTS = [], HUB_TOOLS = [];
-function hubCards(tab) { return (HUB_CARDS[tab] || []).map(f => { try { return f() || ''; } catch (e) { return ''; } }).join(''); }
+function hubCards(tab) { const hid = new Set((S.settings && S.settings.hideCards) || []); return (HUB_CARDS[tab] || []).filter(f => !hid.has(f.name)).map(f => { try { return f() || ''; } catch (e) { return ''; } }).join(''); }
 function hubActs(act, b) { return HUB_ACTS.some(f => f(act, b)); }
 function hubTool(name, x) { for (const f of HUB_TOOLS) { const r = f(name, x || {}); if (r) return r; } return null; }
 const bxList = k => (typeof C !== 'undefined' ? C.find(c => c.k === k) : null);

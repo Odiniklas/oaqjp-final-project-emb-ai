@@ -364,6 +364,31 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('17) Ausbaustufe 3: Werkzeuge, Hub-Sicht, Tagesplan, Karten ausblenden, Prüfung abschließen');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today();
+        S.lists.n = [{ id: 'y1', n: 'Nebentätigkeit beantragen', s: 0, d: H.add(t, 2) }, { id: 'y2', n: 'Irgendwas', s: 0, d: H.add(t, 1) }];
+        runTool('log_hours', { minutes: 45 }); runTool('add_journal', { text: 'Guter Tag' }); runTool('set_setting', { key: 'cvUrl', value: 'https://claude.ai/artifact/abc' });
+        let bad = false; try { runTool('set_setting', { key: 'apiKey', value: 'x' }); } catch (e) { bad = true; }
+        const names = tools().map(x => x.name), dup = names.length !== new Set(names).size;
+        const snap = boostSnapshot(), dg = hubDigest().fokus;
+        save(); TAB = 'today'; render();
+        const plan = !!document.querySelector('.b3-plan') && /Vorschlag übernehmen/.test(document.body.textContent);
+        document.querySelector('[data-act=b3Take]').click(); const took = bxPrio().ids[0] === 'y1';
+        S.settings.hideCards = ['weekCard']; render(); const hidden = !document.querySelector('.bx-week');
+        S.exam = { name: 'Testprüfung', date: H.add(t, -1), log: [] }; TAB = 'learn'; render();
+        document.querySelector('[data-act=b3Exam][data-v=Bestanden]').click(); const ex = S.lists.n.some(x => /Lebenslauf: Testprüfung/.test(x.n));
+        TAB = 'settings'; render(); const cards = !!document.querySelector('.b3-toggles');
+        const aria = Array.from(document.querySelectorAll('button.chip')).every(b => b.textContent.trim() !== '✓' || b.getAttribute('aria-label'));
+        return { hrs: snap.gruendungStdWoche, j: snap.tagesnotizen.length, cv: S.settings.cvUrl, bad, dup, dg: !!dg, plan, took, hidden, ex, cards, aria };
+      });
+      ok(r.hrs === 0.8 && r.j === 1 && /^https/.test(r.cv) && r.bad && !r.dup && r.dg, 'Werkzeuge, erlaubte Einstellungen, eindeutige Namen, Digest', r);
+      ok(r.plan && r.took && r.hidden && r.ex && r.cards && r.aria, 'Tagesplan, Montags-Vorschlag, Karten ausblenden, Prüfung abschließen', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

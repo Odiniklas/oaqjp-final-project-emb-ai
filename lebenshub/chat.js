@@ -63,7 +63,7 @@ function tools() {
     { name: 'store_attachment', description: 'Angehängte Dateien dieser Nachricht unter „Dokumente“ ablegen.',
       input_schema: { type: 'object', additionalProperties: false, required: ['area', 'title', 'summary'], properties: {
         area: { type: 'string', enum: ['work', 'money', 'health'] }, title: str('Titel'), summary: str('2–4 Sätze') } } }
-  ].concat(typeof FIN_TOOLS !== 'undefined' ? FIN_TOOLS : [], typeof KNOW_TOOLS !== 'undefined' ? KNOW_TOOLS : [], typeof HEALTH_TOOLS !== 'undefined' ? HEALTH_TOOLS : [], typeof BRAIN_TOOLS !== 'undefined' ? BRAIN_TOOLS : [], typeof LIFE_TOOLS !== 'undefined' ? LIFE_TOOLS : [], typeof TT_TOOLS !== 'undefined' ? TT_TOOLS : [], typeof GOAL_TOOLS !== 'undefined' ? GOAL_TOOLS : [], typeof PENS_TOOLS !== 'undefined' ? PENS_TOOLS : [], typeof RADAR_TOOLS !== 'undefined' ? RADAR_TOOLS : [], typeof PROJECT_TOOLS !== 'undefined' ? PROJECT_TOOLS : [], typeof AGENT_TOOLS !== 'undefined' ? AGENT_TOOLS : [], typeof mailTools === 'function' ? mailTools() : [], typeof MIND_TOOLS !== 'undefined' ? MIND_TOOLS : [], typeof BANK_TOOLS !== 'undefined' ? BANK_TOOLS : []);
+  ].concat(typeof FIN_TOOLS !== 'undefined' ? FIN_TOOLS : [], typeof KNOW_TOOLS !== 'undefined' ? KNOW_TOOLS : [], typeof HEALTH_TOOLS !== 'undefined' ? HEALTH_TOOLS : [], typeof BRAIN_TOOLS !== 'undefined' ? BRAIN_TOOLS : [], typeof LIFE_TOOLS !== 'undefined' ? LIFE_TOOLS : [], typeof TT_TOOLS !== 'undefined' ? TT_TOOLS : [], typeof GOAL_TOOLS !== 'undefined' ? GOAL_TOOLS : [], typeof PENS_TOOLS !== 'undefined' ? PENS_TOOLS : [], typeof RADAR_TOOLS !== 'undefined' ? RADAR_TOOLS : [], typeof PROJECT_TOOLS !== 'undefined' ? PROJECT_TOOLS : [], typeof AGENT_TOOLS !== 'undefined' ? AGENT_TOOLS : [], typeof mailTools === 'function' ? mailTools() : [], typeof MIND_TOOLS !== 'undefined' ? MIND_TOOLS : [], typeof BANK_TOOLS !== 'undefined' ? BANK_TOOLS : [], typeof BOOST_TOOLS !== 'undefined' ? BOOST_TOOLS : []);
 }
 
 /* Kompakte Hub-Daten (kurze Schlüssel = weniger Tokens) */
@@ -93,7 +93,8 @@ function hubSnapshot(q) {
     '\nTikTok-Sammlung (Themen, Beispiele): ' + (!W.tt ? skip : typeof ttSnapshotText === 'function' ? ttSnapshotText() : '{}') +
     '\nKalender nächste 14 Tage inkl. Apple-Kalender: ' + (typeof calSnapshotText === 'function' ? calSnapshotText() : '{}') +
     '\nGemerkt [id, Art, Inhalt, Datum]: ' + (typeof factsSnapshot === 'function' ? factsSnapshot() : '[]') +
-    '\nGehirn (Erkenntnisse, Verknüpfungen, offene Fragen): ' + (typeof brainSnapshotText === 'function' ? brainSnapshotText() : '{}') + '\n</hub>';
+    '\nGehirn (Erkenntnisse, Verknüpfungen, offene Fragen): ' + (typeof brainSnapshotText === 'function' ? brainSnapshotText() : '{}') +
+    '\nFokus (Prioritäten der Woche, Gründungsstunden, Tagesnotizen, Prüfung, fällige Kontakte): ' + (typeof boostSnapshot === 'function' ? JSON.stringify(boostSnapshot()) : '{}') + '\n</hub>';
 }
 
 /* Schutz vor Prompt-Injection: Nach dem Lesen von Mails sind Löschaktionen in diesem Durchgang gesperrt */
