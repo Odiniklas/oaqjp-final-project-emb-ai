@@ -400,3 +400,13 @@ dialog{background:#f7fbf9!important}
 .br-cell.good{border-color:#2e9d5b}.br-cell.warn{border-color:#e0a100}.br-cell.bad{border-color:#d0453b}
 .br-today{margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--soft,rgba(127,127,127,.08))}
 ol.steps{padding-left:18px;margin:6px 0}ol.steps li{margin:6px 0}
+/* Boost (Ausbaustufe 1) */
+.bx-bar{height:6px;border-radius:6px;background:var(--bd);overflow:hidden;margin:6px 0 8px}.bx-bar span{display:block;height:100%;background:var(--ac);border-radius:6px}
+.bx-h{font-size:.95rem;margin:12px 0 4px}.bx-h small{color:var(--mut);font-weight:400}
+.bx-cols{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.bx-col{flex:0 0 150px;display:flex;flex-direction:column;gap:6px;background:var(--ac2);border-radius:12px;padding:8px;min-width:0}
+.bx-col b{font-size:.85rem}.bx-col b small{color:var(--mut);font-weight:400}
+.bx-tile{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 8px;font-size:.8rem;line-height:1.25;overflow-wrap:anywhere}
+.bx-ask input{width:100%;box-sizing:border-box;margin:4px 0 8px}
+.bx-hit{border-top:1px solid var(--bd);padding:6px 0}.bx-hit ul{margin:2px 0 0 12px;padding:0;list-style:none;font-size:.82rem;color:var(--mut)}
+.bx-hit .t{all:unset;cursor:pointer;display:block;font-weight:600}.bx-hit .t small{display:block;font-weight:400;color:var(--mut)}

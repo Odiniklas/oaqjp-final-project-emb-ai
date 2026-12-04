@@ -313,6 +313,35 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('15) Ausbaustufe 1: Aufräumen, Woche, Sicherung, Board, Gehirn, Agenten, Prüfung, Millionen');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today(); S.lists.n = [];
+        for (let i = 0; i < 40; i++) S.lists.n.push({ id: 'n' + i, n: 'Schritt ' + i, t: '', d: i < 20 ? H.add(t, -(i * 3 + 1)) : '', s: 0 });
+        S.lists.b = [{ id: 'b1', n: 'Firma A · Direktkontakt', t: 'über Kontakt', s: 2 }, { id: 'b2', n: 'Firma B', t: 'Portal', s: 4 }, { id: 'b3', n: 'Firma C', t: '', s: 1 }];
+        S.lists.c = [{ id: 'c1', n: 'Team Energiewende · Bezirksregierung', t: '', d: H.add(t, -1), s: 0 }];
+        S.jobLog = [{ source: 'Claude – Briefing', at: new Date().toISOString(), summary: 'x', labels: [] }];
+        save(); TAB = 'today'; render();
+        const clean = !!document.querySelector('.bx-clean'), week = !!document.querySelector('.bx-week'), net = /Kontakte pflegen/.test(document.body.textContent);
+        document.querySelector('[data-act=bxDone]').click();
+        const doneOk = S.lists.n.filter(x => x.s === 1 && x.done === t).length === 1;
+        const before = S.lists.n.length; runTool('archive_entry', { list: 'n', id: 'n5' }); const arch = S.lists.n.length === before - 1 && S.archive.length === 1;
+        runTool('set_priorities', { ids: ['n1', 'n2', 'n3', 'n4'] }); const prio = S.prio.ids.length === 3;
+        TAB = 'work'; render(); const pipe = !!document.querySelector('.bx-pipe') && /direkter Kontakt 100/.test(document.querySelector('.bx-pipe').textContent);
+        TAB = 'files'; render(); const ask = !!document.querySelector('.bx-ask');
+        TAB = 'routines'; render(); const ag = !!document.querySelector('.bx-agents');
+        TAB = 'learn'; render(); const ex = !!document.querySelector('.bx-exam') || bxDays(t, bxExam().date) < -3;
+        TAB = 'money'; render(); const mio = !!document.querySelector('.bx-mio');
+        TAB = 'settings'; render(); const bk = /Sicherung/.test(document.body.textContent) && /Archiv/.test(document.body.textContent);
+        return { clean, week, net, doneOk, arch, prio, pipe, ask, ag, ex, mio, bk, w: document.documentElement.scrollWidth <= innerWidth + 1 };
+      });
+      ok(r.clean && r.week && r.net, 'Heute: Aufräumen, Wochenrückblick, Kontakte', r);
+      ok(r.doneOk && r.arch && r.prio, 'Erledigt-Datum, Archiv per Inbox, höchstens 3 Prioritäten', r);
+      ok(r.pipe && r.ask && r.ag && r.ex && r.mio && r.bk && r.w, 'Board, Gehirn-Frage, Agenten, Prüfung, Millionen, Sicherung', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
