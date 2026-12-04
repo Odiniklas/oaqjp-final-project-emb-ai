@@ -535,7 +535,7 @@ async function page(browser, url, seed, extra) {
         const t = H.today();
         S.settings.maxCards = 2; save(); TAB = 'today'; render();
         const more = !!document.querySelector('.b10-more'), tagged = !!document.querySelector('section[data-card]'), news = !!document.querySelector('.b10-news');
-        document.querySelector('[data-act=b20News]').click(); const newsGone = !document.querySelector('.b10-news') && S.settings.newsSeen === 'r20';
+        document.querySelector('[data-act=b30News]').click(); const newsGone = !document.querySelector('.b10-news') && S.settings.newsSeen === 'r30';
         S.lists.n.push({ id: 'pv1', n: 'Bank', t: 'IBAN DE89 3704 0044 0532 0130 00, Kundennummer: 12345678', s: 0 }); save(); render();
         const priv = !!document.querySelector('.b10-priv');
         document.querySelector('[data-act=b10Mask]').click(); const it = S.lists.n.find(x => x.id === 'pv1');
@@ -760,8 +760,8 @@ async function page(browser, url, seed, extra) {
         const t = H.today(); S.settings.newsSeen = ''; S.settings.maxTop = 2; S.settings.maxCards = 6; S.settings.hideCards = [];
         save(); TAB = 'today'; render();
         const topN = (() => { const tt = []; let el = document.querySelector('#main') || document.body; return document.querySelectorAll('section[data-card]').length; })();
-        const news = !!document.querySelector('.b10-news') && /Stufen 11–20/.test(document.body.textContent), more = !!document.querySelector('.b10-more');
-        document.querySelector('[data-act=b20Prof][data-v=pruefung]').click(); const prof = S.settings.profile === 'pruefung' && S.settings.hideCards.includes('pitchCard') && !S.settings.hideCards.includes('compCard') && S.settings.newsSeen === 'r20';
+        const news = !!document.querySelector('.b10-news') && /Stufen 21–30/.test(document.body.textContent), more = !!document.querySelector('.b10-more');
+        TAB = 'settings'; render(); document.querySelector('[data-act=b20Prof][data-v=pruefung]').click(); const prof = S.settings.profile === 'pruefung' && S.settings.hideCards.includes('pitchCard') && !S.settings.hideCards.includes('compCard');
         TAB = 'settings'; render(); const pc = !!document.querySelector('.b20-prof'), fc = !!document.querySelector('.b20-find'), dg = /Darstellung \d+ ms/.test(document.body.textContent);
         b20Q = 'Urlaub'; render(); const found = /Urlaubskonto/.test(document.querySelector('.b20-find').textContent) && /Leben/.test(document.querySelector('.b20-find').textContent);
         document.querySelector('[data-act=b20Prof][data-v=alles]').click(); const all = S.settings.hideCards.length === 0;
@@ -801,7 +801,7 @@ async function page(browser, url, seed, extra) {
       }
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
-        S.settings.hideCards = ['autoCard']; S.settings.mig21 = 0; b21Migrate();
+        S.settings.hideCards = ['autoCard']; S.sv = 0; b25Migrate(S);
         const mig = S.settings.hideCards[0];
         S.lists.n.push(null, { id: S.lists.n[0].id, t: 'Doppelt' }, { t: 'Ohne ID', d: '31.12.' }, { id: 'x1', t: '  ' });
         const before = b21Scan().length; const fixed = b21Repair(); const after = b21Scan().length;

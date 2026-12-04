@@ -59,7 +59,7 @@ Dann auf dem Handy:
 
 ## Tests
 
-`node lebenshub/tests/run.js` (Playwright mit Chromium): rendert alle Bereiche mit synthetischen Daten (`tests/fixture.json`, keine echten Daten) gegen einen Mock von `window.claude` (`tests/mock.js`) und prüft Rechenlogik (Fixkosten, Rente, Vermögen), Odi-Werkzeugauswahl (≤ 20 Werkzeuge) und Sprachbefehle, die getrennte Speicherung samt Umzug sowie die Übernahme von Inbox-Jobs.
+`node lebenshub/tests/run.js` (Playwright mit Chromium; optional `axe-core` für die Barrierefreiheits-Prüfung) – 45 Abschnitte mit synthetischen Daten (`tests/fixture.json`, keine echten Daten) gegen einen Mock von `window.claude` (`tests/mock.js`). Teilmengen: `node lebenshub/tests/run.js 40-45`. Aufbau, Hooks und Regeln für neue Ausbaustufen: **[ARCHITEKTUR.md](ARCHITEKTUR.md)**.
 
 ## Dateien
 `index.html`, `styles.css`, `app.js` (Oberfläche), `sched.js` (Terminlogik), `sw.js` (Offline + Hintergrund-Erinnerungen), `manifest.webmanifest`, Icons.

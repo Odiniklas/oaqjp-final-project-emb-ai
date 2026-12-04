@@ -4,13 +4,7 @@
    5 CSS-Token --mut statt falschem --mu · 6–8 neue Tests (globale Namen, alle Karten leer/voll, doppelte IDs)
    9 Daten-Doktor: findet und repariert kaputte Einträge · 10 Fehlerbericht kopieren (ohne Inhalte, nur Technik) */
 'use strict';
-/* ---------- 1 Migration ---------- */
-function b21Migrate() {
-  const st = S.settings || (S.settings = {}); if (st.mig21) return false;
-  if (Array.isArray(st.hideCards)) st.hideCards = st.hideCards.map(n => n === 'autoCard' ? 'b19AutoCard' : n);
-  st.mig21 = 1; return true;
-}
-document.addEventListener('DOMContentLoaded', () => { try { if (typeof S !== 'undefined' && b21Migrate()) save(); } catch (e) { /* State noch nicht geladen */ } });
+/* ---------- 1 Migration: läuft seit Stufe 25 über B25_MIG (Schemaversion) ---------- */
 /* ---------- 9 Daten-Doktor ---------- */
 const B21_DATE = /^\d{4}-\d{2}-\d{2}$/;
 function b21Scan() {

@@ -75,7 +75,7 @@ B3_CARDS.push(['snapCard', 'Schnappschuss']);
 document.addEventListener('DOMContentLoaded', () => {
   /* Zustand kann lokal oder später aus dem Speicher (hub/state) kommen: bei jedem neuen S-Objekt einmal migrieren + normalisieren. */
   let b25Seen = null;
-  const b25Guard = () => { if (typeof S === 'undefined' || !S || S === b25Seen) return; b25Seen = S; try { b25Migrate(S); b25Normalize(S).forEach(x => B25_LOG.push(x)); if (S.settings) S.settings.mig21 = 1; } catch (e) { /* egal */ } };
+  const b25Guard = () => { if (typeof S === 'undefined' || !S || S === b25Seen) return; b25Seen = S; try { b25Migrate(S); b25Normalize(S).forEach(x => B25_LOG.push(x)); } catch (e) { /* egal */ } };
   b25Guard();
   if (typeof render === 'function') { const _r = render; render = function () { b25Guard(); return _r.apply(this, arguments); }; }
   if (typeof importBackup === 'function') {
