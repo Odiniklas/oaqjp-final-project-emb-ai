@@ -65,8 +65,8 @@ function brSvg(G) {
   const lines = L.es.map(e => { const a = L.ns[L.idx[e.a]], b = L.ns[L.idx[e.b]], on = brSel && (e.a === brSel || e.b === brSel);
     return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" class="br-e ${e.kind}${on ? ' on' : ''}"/>`; }).join('');
   const dots = L.ns.map(n => { const r = n.type === 'topic' ? 3.5 + Math.min(6, n.deg / 2) : 3 + Math.min(3, n.deg / 2), dim = (brSel && n.id !== brSel && !near.has(n.id)) || (q && !hit(n));
-    return `<g class="br-n${dim ? ' dim' : ''}" data-act="bnode" data-id="${esc(n.id)}"><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${BR_TYPES[n.type][1]}"/>${big.has(n.id) || n.id === brSel || near.has(n.id) || hit(n) ? `<text x="${n.x.toFixed(1)}" y="${(n.y - r - 3).toFixed(1)}">${esc(n.label.slice(0, 22))}</text>` : ''}<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="12" fill="transparent"/></g>`; }).join('');
-  return `<svg class="brain-svg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Netz deines Wissens">${lines}${dots}</svg>`;
+    return `<g class="br-n${dim ? ' dim' : ''}" data-act="bnode" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}"><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${BR_TYPES[n.type][1]}"/>${big.has(n.id) || n.id === brSel || near.has(n.id) || hit(n) ? `<text x="${n.x.toFixed(1)}" y="${(n.y - r - 3).toFixed(1)}">${esc(n.label.slice(0, 22))}</text>` : ''}<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="12" fill="transparent"/></g>`; }).join('');
+  return `<svg class="brain-svg" viewBox="0 0 ${W} ${Hh}" role="group" aria-label="Netz deines Wissens">${lines}${dots}</svg>`;
 }
 function brainView() {
   const G = brGraph(), B = brain(), items = G.N.filter(n => n.type !== 'topic'), linked = items.filter(n => n.deg > 0).length;

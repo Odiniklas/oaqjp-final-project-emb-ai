@@ -91,7 +91,7 @@ body.kb .chat .msgs{max-height:calc(100dvh - 200px)}
 .acts{list-style:none;padding-left:0;margin:6px 0 2px;font-size:13px;color:var(--mut)}
 .acts li{padding:2px 0}
 /* Status-Farben */
-:root{--ok:#1a7f4b;--ok2:#e6f4ec;--amb:#9a6400;--amb2:#fdf2dc}
+:root{--ok:#146b3e;--ok2:#e6f4ec;--amb:#9a6400;--amb2:#fdf2dc}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok:#5fd394;--ok2:#163222;--amb:#f2c063;--amb2:#3a2d12}}
 :root[data-theme="dark"]{--ok:#5fd394;--ok2:#163222;--amb:#f2c063;--amb2:#3a2d12}
 .chip.bad{background:var(--wr2);color:var(--wr)}.chip.warn{background:var(--amb2);color:var(--amb)}.chip.good{background:var(--ok2);color:var(--ok)}
@@ -165,7 +165,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .fin-total.sm{font-size:28px}
 .fin-pills{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
 .fin-pill{display:inline-flex;flex-direction:column;padding:6px 10px;border-radius:12px;font-variant-numeric:tabular-nums;line-height:1.25}
-.fin-pill b{font-size:15px}.fin-pill small{font-size:12px;opacity:.85}
+.fin-pill b{font-size:15px}.fin-pill small{font-size:12px;font-weight:500}
 .fin-pill.pos{background:var(--ok2);color:var(--ok)}.fin-pill.neg{background:var(--wr2);color:var(--wr)}
 .fin-range{display:flex;gap:6px;justify-content:center;margin:4px 0}
 .chart .cost{stroke:var(--mut);stroke-dasharray:5 4;stroke-width:1;vector-effect:non-scaling-stroke;fill:none}
@@ -485,3 +485,12 @@ button:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible,sel
 .b22-sw{display:flex;gap:10px;margin:6px 0 10px}.b22-dot{width:34px;height:34px;border-radius:50%;border:3px solid transparent;background:linear-gradient(135deg,var(--c) 50%,var(--c2) 50%);cursor:pointer;padding:0}.b22-dot.on{border-color:var(--tx)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{nav,.nav,.rail,header .btns,.tabs,.btn,button,select,input,textarea,#toast,.b10-more>summary,.askbar{display:none!important}body{background:#fff!important;color:#000!important}.card{break-inside:avoid;box-shadow:none!important;border:1px solid #ccc!important;background:#fff!important;color:#000!important;backdrop-filter:none!important}.b10-more{display:block}.b10-more>*{display:block}main{padding:0!important;margin:0!important;max-width:none!important}.hint{color:#444!important}}
+/* Ausbaustufe 23 – Barrierefreiheit */
+:root{--acb:color-mix(in srgb,var(--ac) 78%,#000)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--acb:var(--ac)}}
+:root[data-theme="dark"]{--acb:var(--ac)}
+.btn:not(.ghost):not(.warn){background:var(--acb)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.br-n:focus-visible{outline:none}.br-n:focus-visible circle{stroke:var(--tx);stroke-width:3}
+@media (prefers-contrast:more){:root:root{--mut:color-mix(in srgb,var(--tx) 80%,var(--bg));--bd:color-mix(in srgb,var(--tx) 45%,var(--bg))}.card{border:1px solid var(--bd)!important}.chip{outline:1px solid currentColor}}
+.b23-skip{position:fixed;left:12px;top:-60px;z-index:999;background:var(--acb);color:var(--bg);padding:10px 14px;border-radius:10px;font-weight:600;text-decoration:none}.b23-skip:focus{top:12px}

@@ -50,7 +50,7 @@ function fpForecast() {
     <svg class="chart up" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" role="img" aria-label="Prognose"><path class="cost" d="${base}"/><path class="ln fp-lo" d="${line(sc[0][0])}"/><path class="ln fp-hi" d="${line(sc[2][0])}"/><path class="ln" d="${line(fpRate)}"/></svg>
     <div class="axis"><span>heute</span><span>gestrichelt: nur eingezahlt</span><span>+20 J.</span></div>
     <div class="fin-range">${sc.map(s => `<button class="chip ${fpRate === s[0] ? '' : 'd'}" data-act="frate" data-v="${s[0]}">${s[0]} % ${s[1]}</button>`).join('')}</div>
-    <table class="fp-tab"><tr><th></th>${yrs.map(y => `<th>${y} J.</th>`).join('')}</tr>
+    <table class="fp-tab"><tr><th><span class="vh">Kennzahl</span></th>${yrs.map(y => `<th>${y} J.</th>`).join('')}</tr>
       <tr><td>eingezahlt</td>${yrs.map(y => `<td>${eur(paid(y), 0)}</td>`).join('')}</tr>
       ${sc.map(s => `<tr class="${fpRate === s[0] ? 'on' : ''}"><td>${s[0]} % p. a.</td>${yrs.map(y => `<td>${eur(fv(s[0], y), 0)}</td>`).join('')}</tr>`).join('')}</table>
     <div class="hint">${yGoal ? `Bei ${fpRate} % p. a. erreichst du <b>100.000 €</b> nach etwa <b>${String(yGoal).replace('.', ',')} Jahren</b>. ` : ''}Rechnung: heutiges Vermögen + Sparrate, monatlich verzinst, vor Steuern, Kosten und Inflation. Keine Anlageberatung – nur ein Szenario.</div></section>`;

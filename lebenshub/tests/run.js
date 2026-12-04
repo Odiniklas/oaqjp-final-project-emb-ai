@@ -848,6 +848,34 @@ async function page(browser, url, seed, extra) {
       }
     }
 
+    console.log('37) Barrierefreiheit: Tastatur, Dialognamen, Seitentitel, Sprungmarke, axe-core (falls installiert)');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        TAB = 'files'; render(); const n = document.querySelector('.br-n[tabindex]');
+        let nodeOk = false; if (n) { n.focus(); n.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); nodeOk = !!document.querySelector('.br-sel'); }
+        const title = document.title;
+        openDlg('<h3>Testdialog</h3>' + dlgBtns(), () => {}); const lab = $('dlg').getAttribute('aria-labelledby'), labTxt = lab && document.getElementById(lab).textContent; $('dlg').close();
+        const skip = !!document.getElementById('b23Skip');
+        TAB = 'work'; render(); const th = [...document.querySelectorAll('th')].every(t => t.textContent.trim().length > 0);
+        const btn = document.querySelector('.btn:not(.ghost):not(.warn)'); const c = btn ? b22Contrast(getComputedStyle(btn).color, getComputedStyle(btn).backgroundColor) : 0;
+        return { nodeOk, title, labTxt, skip, th, c: Math.round(c * 100) / 100, t2: document.title };
+      });
+      ok(r.nodeOk, 'Gehirn-Knoten per Tastatur (Enter) auswählbar', r);
+      ok(/Wissen/.test(r.title) && /Arbeit/.test(r.t2), 'Seitentitel nennt den Bereich', r);
+      ok(r.labTxt === 'Testdialog', 'Dialog ist über seine Überschrift benannt', r);
+      ok(r.skip && r.th, 'Sprungmarke vorhanden, alle Tabellenköpfe beschriftet', r);
+      ok(r.c >= 4.5, 'Primärknopf-Kontrast ≥ 4,5:1', r);
+      let axePath = null; try { axePath = require.resolve('axe-core/axe.min.js'); } catch (e) { axePath = process.env.AXE_PATH || null; }
+      if (axePath && fs.existsSync(axePath)) {
+        await p.addScriptTag({ content: fs.readFileSync(axePath, 'utf8') });
+        const v = await p.evaluate(async () => { const out = []; for (const t of TABS.map(x => x[0]).concat(['settings'])) { TAB = t; render(); document.querySelectorAll('details').forEach(d => { d.open = true; }); const r = await axe.run(document, { resultTypes: ['violations'] }); r.violations.forEach(x => out.push(t + ':' + x.id)); } return out; });
+        ok(v.length === 0, 'axe-core: keine Verstöße in allen Bereichen', v.slice(0, 8));
+      } else console.log('  · axe-core nicht installiert – übersprungen (npm i axe-core oder AXE_PATH setzen)');
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
+
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

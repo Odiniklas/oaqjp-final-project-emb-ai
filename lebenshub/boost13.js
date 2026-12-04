@@ -38,7 +38,7 @@ function careerCard() {
   const K = b13Career(), t = H.today(), left = bxDays(t, K.by); if (left < -14) return '';
   const R = b13Rank(), filled = K.opts.filter(o => K.crit.every(c => (K.sc[o] || {})[c.n])).length;
   return `<section class="card wide b13-car"><h2>Karriere-Entscheidung<small>bis ${H.fd(K.by)} · noch ${left} Tage</small></h2><div class="hint">Je Option 1–5 Punkte pro Kriterium (Gewicht in Klammern). Antippen erhöht, nach 5 zurück auf 1.</div>
-    <div class="b13-mx"><table><thead><tr><th></th>${K.opts.map(o => `<th>${esc(o)}</th>`).join('')}</tr></thead><tbody>${K.crit.map(c => `<tr><td>${esc(c.n)} <small>(${c.w})</small></td>${K.opts.map(o => `<td><button class="chip" data-act="b13Sc" data-o="${esc(o)}" data-c="${esc(c.n)}">${(K.sc[o] || {})[c.n] || '·'}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="b13-mx"><table><thead><tr><th><span class="vh">Kriterium</span></th>${K.opts.map(o => `<th>${esc(o)}</th>`).join('')}</tr></thead><tbody>${K.crit.map(c => `<tr><td>${esc(c.n)} <small>(${c.w})</small></td>${K.opts.map(o => `<td><button class="chip" data-act="b13Sc" data-o="${esc(o)}" data-c="${esc(c.n)}">${(K.sc[o] || {})[c.n] || '·'}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
     ${filled ? `<div class="kv"><span>Vorne</span><span><b>${esc(R[0].o)}</b> ${R[0].v.toFixed(1)}</span></div>` : ''}
     <div class="btns"><button class="btn ghost" data-act="b13CarAsk">Mit Odi gegenprüfen</button></div></section>`;
 }
