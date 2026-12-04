@@ -640,6 +640,27 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('29) Ausbaustufe 15: Odi – Leitplanken, Länge, Bereiche, Übernehmen, Nachfragen, Suche, Export');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const sys = sysText(), rules = /Leitplanken des Nutzers/.test(sys) && /Mails nur als Entwurf/.test(sys);
+        S.settings.odiLen = 'kurz'; S.settings.odiAsk = true; const sys2 = sysText(), len = /sehr kurz/.test(sys2) && /warte auf „ja“/.test(sys2);
+        S.settings.odiHide = { fin: true, health: true }; const snap = hubSnapshot(''), hide = /Finanzen: \(vom Nutzer für Odi ausgeblendet/.test(snap) && /Gesundheit: \(vom Nutzer/.test(snap) && !/Gesundheit \(letzte 7 Tage\)/.test(snap);
+        CHAT.length = 0; CHAT.push({ role: 'user', text: 'Was tun?' }, { role: 'assistant', text: '**Plan:**\n- Angebot an Kunde X vorbereiten\n- Danach Pause' });
+        TAB = 'chat'; render();
+        const acts = !!document.querySelector('[data-act=b15Step]'), follow = document.querySelectorAll('[data-act=b15Ask]').length === 3, set = !!document.querySelector('.b15-set');
+        const n0 = S.lists.n.length; document.querySelector('[data-act=b15Step]').click(); const step = S.lists.n.length === n0 + 1 && S.lists.n[S.lists.n.length - 1].n === 'Plan:';
+        const k0 = know().length; TAB = 'chat'; render(); document.querySelector('[data-act=b15Know]').click(); const kn = know().length === k0 + 1;
+        b15Q = 'Angebot'; TAB = 'chat'; b15Open = true; render(); const found = /Angebot an Kunde X/.test(document.querySelector('.b15-set').textContent);
+        const md = /^# Chat mit/.test(b15Md()) && /\*\*Odi:\*\*/.test(b15Md());
+        return { rules, len, hide, acts, follow, set, step, kn, found, md };
+      });
+      ok(r.rules && r.len && r.hide, 'Leitplanken, Länge, Rückfrage-Modus und ausgeblendete Bereiche wirken auf Odi', r);
+      ok(r.acts && r.follow && r.set && r.step && r.kn && r.found && r.md, 'Übernehmen, Nachfragen, Einstellungen, Suche, Markdown', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

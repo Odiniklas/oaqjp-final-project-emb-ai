@@ -460,3 +460,6 @@ html.b10-big{font-size:118%}
 /* Ausbaustufe 14 */
 .b14-glasses{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.b14-glasses span{height:22px;border-radius:3px 3px 6px 6px;border:2px solid color-mix(in srgb,#2f8fdd 60%,transparent)}.b14-glasses span.on{background:#2f8fdd}
 .b14-ok{color:#2e7d32;font-weight:600}.b14-lo{color:#b9770e;font-weight:600}
+/* Ausbaustufe 15 */
+.b15-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.b15-acts .chip{font-size:.75rem;padding:3px 8px;min-height:28px}.b15-follow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.b15-set>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}.b15-set[open]>summary{margin-bottom:8px}
