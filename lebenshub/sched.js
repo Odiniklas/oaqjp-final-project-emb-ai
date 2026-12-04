@@ -37,14 +37,28 @@
     }
     return false;
   }
-  function lastOcc(r, t) { for (let i = 0; i < 1200; i++) { const s = add(t, -i); if (r.start && s < r.start) return null; if (isOcc(r, s)) return s; } return null; }
-  function nextOcc(r, after) { for (let i = 1; i < 1200; i++) { const s = add(after, i); if (isOcc(r, s)) return s; } return null; }
+  /* Gültigkeit vorab prüfen: ohne Wochentag/Monatstag gibt es keinen Termin – spart 2 × 1200 Schleifen (Stufe 24). */
+  function valid(r) {
+    if (r.freq === 'daily') return true;
+    if (r.freq === 'weekly') { const w = +r.wd; return r.wd !== '' && r.wd != null && Number.isInteger(w) && w >= 0 && w <= 6; }
+    if (r.freq === 'monthly') { const m = +r.md; return Number.isInteger(m) && m >= 1 && m <= 31; }
+    return false;
+  }
+  function lastOcc(r, t) { if (!valid(r)) return null; for (let i = 0; i < 1200; i++) { const s = add(t, -i); if (r.start && s < r.start) return null; if (isOcc(r, s)) return s; } return null; }
+  function nextOcc(r, after) { if (!valid(r)) return null; for (let i = 1; i < 1200; i++) { const s = add(after, i); if (isOcc(r, s)) return s; } return null; }
 
   /* Zustand einer Routine an Tag t: aktuelle Fälligkeit, ob offen, nächster Termin */
+  /* Zwischenspeicher je Routine-Objekt: Schlüssel enthält alle Felder, die das Ergebnis beeinflussen. */
+  const memo = typeof WeakMap === 'function' ? new WeakMap() : null;
   function state(r, t) {
+    const key = t + '|' + r.last + '|' + r.freq + '|' + r.every + '|' + r.wd + '|' + r.md + '|' + r.start;
+    let m = memo && memo.get(r);
+    if (m && m.has(key)) return Object.assign({}, m.get(key));
     const cur = lastOcc(r, t);
     const due = !!cur && (!r.last || r.last < cur);
-    return { cur, due, overdue: due && cur < t, next: due ? cur : nextOcc(r, t) };
+    const out = { cur, due, overdue: due && cur < t, next: due ? cur : nextOcc(r, t) };
+    if (memo) { if (!m) { m = new Map(); memo.set(r, m); } if (m.size > 400) m.clear(); m.set(key, out); }
+    return Object.assign({}, out);
   }
 
   function freqLabel(r) {

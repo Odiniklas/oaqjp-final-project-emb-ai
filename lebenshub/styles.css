@@ -494,3 +494,5 @@ button:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible,sel
 .br-n:focus-visible{outline:none}.br-n:focus-visible circle{stroke:var(--tx);stroke-width:3}
 @media (prefers-contrast:more){:root:root{--mut:color-mix(in srgb,var(--tx) 80%,var(--bg));--bd:color-mix(in srgb,var(--tx) 45%,var(--bg))}.card{border:1px solid var(--bd)!important}.chip{outline:1px solid currentColor}}
 .b23-skip{position:fixed;left:12px;top:-60px;z-index:999;background:var(--acb);color:var(--bg);padding:10px 14px;border-radius:10px;font-weight:600;text-decoration:none}.b23-skip:focus{top:12px}
+/* Ausbaustufe 24 */
+.b24-bars{display:grid;gap:4px;margin:6px 0}.b24-row{display:grid;grid-template-columns:92px 1fr 58px 44px;align-items:center;gap:6px;font-size:12.5px}.b24-row i{display:block;height:8px;border-radius:4px;background:var(--ac);min-width:2px}.b24-row i.slow{background:var(--amb)}.b24-row b{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}.b24-row small{color:var(--mut);text-align:right}

@@ -42,7 +42,7 @@ function designCard() {
 }
 function b22Act(act, b) {
   switch (act) {
-    case 'b22Acc': S.settings.accent = b.dataset.v; b22Apply(); save('Akzentfarbe: ' + B22_ACC[b.dataset.v][0]); render(); return true;
+    case 'b22Acc': S.settings.accent = b.dataset.v; b22Apply(); save('Akzentfarbe: ' + B22_ACC[b.dataset.v][0]); return true;
     case 'b22Print': window.print(); return true;
     case 'b22Audit': { const r = b22Audit(), bad = r.filter(x => x.c < 4.5); const o = $('b22Out'); if (o) o.textContent = bad.length ? 'Zu schwach: ' + bad.map(x => x.sel + ' ' + x.c).join(' · ') : 'Alle geprüften Textarten erreichen WCAG AA (≥ 4,5:1). Minimum ' + Math.min(...r.map(x => x.c)).toFixed(1) + ':1.'; return true; }
   }

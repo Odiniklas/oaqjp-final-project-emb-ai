@@ -58,7 +58,7 @@ function agentsAct(act, b) {
   if (act === 'drNo' && d) { d.st = 'verworfen'; save('Verworfen'); return true; }
   if (act === 'drEdit' && d) {
     chatDraft = `Überarbeite diesen ${DRAFT_KINDS[d.kind] || 'Entwurf'} (${d.title}) und lege ihn mit add_draft neu an:\n\n${d.body}\n\nÄnderung: `;
-    d.st = 'verworfen'; TAB = 'chat'; try { sessionStorage.setItem(K + '-tab', 'chat'); } catch (e) { /* egal */ } save(); render(); return true;
+    d.st = 'verworfen'; TAB = 'chat'; try { sessionStorage.setItem(K + '-tab', 'chat'); } catch (e) { /* egal */ } save(); return true;
   }
   return false;
 }

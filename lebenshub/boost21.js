@@ -67,7 +67,7 @@ function b21Report() {
 function reportCard21() { return '<section class="card b21-rep"><h2>Fehlerbericht<small>nur Technik</small></h2><div class="hint">Kopiert Gerät, Kartenzahl und Fehlermeldungen – ohne deine Inhalte. Praktisch, wenn etwas hakt.</div><div class="row"><button class="btn sm" data-act="b21Rep">Bericht kopieren</button></div></section>'; }
 function b21Act(act) {
   switch (act) {
-    case 'b21Fix': { const n = b21Repair(); save(n + ' Reparatur' + (n === 1 ? '' : 'en')); render(); return true; }
+    case 'b21Fix': { const n = b21Repair(); save(n + ' Reparatur' + (n === 1 ? '' : 'en')); return true; }
     case 'b21Rep': hubCopy(b21Report(), 'Fehlerbericht kopiert'); return true;
   }
   return false;

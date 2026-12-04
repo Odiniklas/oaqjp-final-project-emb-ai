@@ -876,6 +876,33 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+    console.log('38) Leistung: Routinen-Zwischenspeicher, Budget je Bereich, Messkarte, Service-Worker-Liste');
+    {
+      const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+      const scripts = html.match(/src="([\w./-]+\.js)"/g).map(x => x.slice(5, -1)), missing = scripts.filter(s => !sw.includes("'" + s + "'"));
+      ok(missing.length === 0, 'jedes Skript steht in der Offline-Liste des Service Workers', missing);
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today(), bad = { id: 'x', freq: 'weekly' }, good = { id: 'y', freq: 'weekly', wd: '1' };
+        let a = performance.now(); for (let i = 0; i < 50; i++) H.state(bad, H.add(t, -i)); const badMs = performance.now() - a;
+        const s1 = H.state(good, t); s1.due = 'kaputt'; const s2 = H.state(good, t);
+        good.last = t; const s3 = H.state(good, t);
+        const times = {}; for (const tab of TABS.map(x => x[0]).concat(['settings'])) { TAB = tab; render(); a = performance.now(); for (let i = 0; i < 3; i++) render(); times[tab] = Math.round((performance.now() - a) / 3 * 10) / 10; }
+        const scan = b21Scan().filter(x => /Rhythmus/.test(x.type)).length; b21Repair(); const after = b21Scan().filter(x => /Rhythmus/.test(x.type)).length;
+        const wdOk = /^[0-6]$/.test(String(S.routines[0].wd));
+        TAB = 'settings'; render(); document.querySelector('[data-act=b24Bench]').click();
+        const bars = document.querySelectorAll('.b24-row').length;
+        return { badMs: Math.round(badMs * 100) / 100, copySafe: s2.due !== 'kaputt', invalidated: s3.due === false || s3.due !== s2.due || s3.cur === t, times, max: Math.max(...Object.values(times)), scan, after, wdOk, bars, rep: /Bereiche \(ms\/KB\)/.test(b21Report()) };
+      });
+      ok(r.badMs < 20, 'Routine ohne Wochentag kostet fast nichts (50 Abfragen < 20 ms)', r.badMs);
+      ok(r.copySafe, 'Zwischenspeicher gibt Kopien zurück (keine geteilten Objekte)');
+      ok(r.max < 40, 'jeder Bereich rendert unter 40 ms (max ' + r.max + ' ms)', r.times);
+      ok(r.scan >= 1 && r.after === 0 && r.wdOk, 'Daten-Doktor findet und repariert Routine ohne Rhythmus', r);
+      ok(r.bars >= 10 && r.rep, 'Messkarte zeigt alle Bereiche, Fehlerbericht enthält Messwerte', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
+
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
