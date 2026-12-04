@@ -433,3 +433,7 @@ ol.steps{padding-left:18px;margin:6px 0}ol.steps li{margin:6px 0}
 @media(max-width:420px){.b6-peak .b4-sal-in{grid-template-columns:1fr 1fr}}
 /* Ausbaustufe 7 */
 .b7-odi{padding:10px}.b7-q{font-size:1rem;line-height:1.45;font-style:italic;padding:4px 0}
+/* Ausbaustufe 8 */
+.kv.warn span:last-child{color:var(--wr,#b9770e);font-weight:600}.kv.ok span:last-child{color:var(--ok,#2e7d32);font-weight:600}
+.b8-chk{display:flex;gap:8px;align-items:center;padding:6px 0;min-height:36px;font-size:.92rem}.b8-chk input{width:20px;height:20px;flex:none}
+.b8-risk .hint.warn{margin:4px 0}

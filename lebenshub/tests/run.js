@@ -476,6 +476,27 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('22) Ausbaustufe 8: Finanz-Gesundheit, Klumpen, Steuer, Kündigung, Geschenke, Fixkosten, Sparrate');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today();
+        S.fin = { accounts: [{ id: 'a1', name: 'Depot', kind: 'depot', cash: 3000, asOf: t }], positions: [{ id: 'p1', acc: 'a1', name: 'RWE AG', qty: 100, price: 40 }, { id: 'p2', acc: 'a1', name: 'Turbo Long 5x DAX', qty: 10, price: 50 }, { id: 'p3', acc: 'a1', name: 'MSCI World ETF', qty: 10, price: 100 }], history: [], plans: [] };
+        S.life = { income: 3000, items: [{ id: 'l1', cat: 'vertrag', name: 'Handy', cost: 40, per: 'monat', status: 'aktiv', end: H.add(t, 60), notice: '1 Monat' }, { id: 'l2', cat: 'wohnen', name: 'Miete', cost: 900, per: 'monat', status: 'aktiv' }, { id: 'l3', cat: 'vertrag', name: 'Strom', cost: 80, per: 'monat', status: 'aktiv' }] };
+        const h = b8Health(), rk = b8Risk(), cn = b8Cancel();
+        save(); TAB = 'money'; render();
+        const fh = !!document.querySelector('.b8-fh'), risk = !!document.querySelector('.b8-risk'), lev = /Hebelprodukte/.test(document.body.textContent);
+        TAB = 'life'; render(); const cancel = !!document.querySelector('.b8-cancel'), top = !!document.querySelector('.b8-top');
+        const tool = hubTool('set_savings_rate', { rate: 750, ret: 6 }), rate = S.mio.rate === 750;
+        hubTool('add_gift', { text: 'Bruder – Laufgürtel' }); const gift = S.gifts.length === 1;
+        b8Tax().done = []; const tx = B8_TAX.length === 10;
+        return { months: h && Math.abs(h.months - 3000 / 1020) < 0.01, quote: h && h.quote > 0.6, lev: rk && rk.lev.length === 1, en: rk && rk.enShare > 0.5, cn: cn.length === 1, fh, risk, levTxt: lev, cancel, top, tool: /750/.test(tool), rate, gift, tx };
+      });
+      ok(r.months && r.quote && r.lev && r.en && r.cn, 'Notgroschen, Sparquote, Hebel, Energie-Anteil, Kündigungsfrist berechnet', r);
+      ok(r.fh && r.risk && r.levTxt && r.cancel && r.top && r.tool && r.rate && r.gift && r.tx, 'Karten, Sparraten-Werkzeug, Geschenkidee, Steuerliste', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
