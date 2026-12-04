@@ -618,6 +618,28 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('28) Ausbaustufe 14: Wasser, Hand-Reha, Körper-Woche, Eiweiß, Schlaf, Mobility, Vorsorge, Gewichts-Trend, Coach-Check');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today(); S.settings.handOk = false;
+        for (let i = 0; i < 14; i++) { const d = hday(H.add(t, -i)); d.weight = 76 - (13 - i) * 0.1; d.sleep = i % 2 ? 6 : 8; d.steps = 7000; }
+        save(); TAB = 'health'; render();
+        const water = !!document.querySelector('.b14-water'), rehab = !!document.querySelector('.b14-rehab'), wk = !!document.querySelector('.b14-week'), pro = !!document.querySelector('.b14-pro'), sl = !!document.querySelector('.b14-sleep'), mob = !!document.querySelector('.b14-mob'), prev = !!document.querySelector('.b14-prev'), fc = !!document.querySelector('.b14-fc');
+        document.querySelector('[data-act=b14Water][data-v="1"]').click(); const w = hday(t).water === 1;
+        document.querySelector('[data-act=b14Pain][data-v="2"]').click(); const pain = hday(t).pain === 2;
+        const p0 = (hday(t).meals || []).length; document.querySelector('[data-act=b14Pro]').click(); const pr = hday(t).meals.length === p0 + 1;
+        const F = b14Forecast(72), fOk = F && F.perWeek < -0.5 && F.perWeek > -0.9 && !!F.date;
+        const P = b14Prev(); P[0].last = H.add(t, -200); const due = b14PrevDue(P[0]) <= t;
+        for (let i = 0; i < 5; i++) document.querySelectorAll('[data-act=b14Mob]')[0] && document.querySelectorAll('[data-act=b14Mob]')[0].click();
+        const coach = /3 konkrete Änderungen/.test(b14CoachText());
+        return { water, rehab, wk, pro, sl, mob, prev, fc, w, pain, pr, fOk, due, coach };
+      });
+      ok(r.water && r.rehab && r.wk && r.pro && r.sl && r.mob && r.prev && r.fc, 'Gesundheits-Karten erscheinen', r);
+      ok(r.w && r.pain && r.pr && r.fOk && r.due && r.coach, 'Wasser, Schmerz, Eiweiß, Prognose, Vorsorge-Fälligkeit, Coach-Text', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);

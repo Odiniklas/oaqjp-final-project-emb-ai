@@ -457,3 +457,6 @@ html.b10-big{font-size:118%}
 /* Ausbaustufe 13 */
 .b13-funnel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:6px 0}.b13-funnel div{border:1px solid var(--bd);border-radius:12px;padding:8px}.b13-funnel b{display:block;font-size:1.3rem}.b13-funnel small{color:var(--mu,#667)}
 .b13-mx{overflow-x:auto;margin:6px 0}.b13-mx table{border-collapse:collapse;font-size:.82rem;min-width:100%}.b13-mx th,.b13-mx td{padding:4px;text-align:center;border-bottom:1px solid var(--bd)}.b13-mx td:first-child,.b13-mx th:first-child{text-align:left;position:sticky;left:0;background:var(--card,var(--bg))}.b13-mx .chip{min-width:34px;justify-content:center}
+/* Ausbaustufe 14 */
+.b14-glasses{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.b14-glasses span{height:22px;border-radius:3px 3px 6px 6px;border:2px solid color-mix(in srgb,#2f8fdd 60%,transparent)}.b14-glasses span.on{background:#2f8fdd}
+.b14-ok{color:#2e7d32;font-weight:600}.b14-lo{color:#b9770e;font-weight:600}
