@@ -424,3 +424,10 @@ ol.steps{padding-left:18px;margin:6px 0}ol.steps li{margin:6px 0}
 /* Ausbaustufe 5 */
 .b5-row{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--bd)}.b5-row>span{color:var(--mut);font-size:.85rem}
 .b5-spark{width:100%;height:60px;display:block}.b5-spark-l{display:flex;justify-content:space-between;color:var(--mut);font-size:.75rem}
+/* Ausbaustufe 6 */
+.b6-gate.warn{border-left:4px solid var(--amb)}.b6-ms-t{font-weight:600;padding:6px 0}.b6-ms-t.done{color:var(--ok)}
+.b6-tr{display:grid;grid-template-columns:110px 1fr 48px;gap:8px;align-items:center;padding:4px 0;font-size:.85rem}.b6-tr small{color:var(--mut);text-align:right}
+.b6-bar{display:flex;height:10px;border-radius:6px;background:var(--bd);overflow:hidden}.b6-bar i{display:block;background:var(--amb)}.b6-bar i.d{background:var(--ok)}
+.b6-dec-it{border-top:1px solid var(--bd);padding:6px 0;font-size:.88rem;line-height:1.4}.b6-dec-it small{display:block;color:var(--mut)}
+.b6-peak .b4-sal-in{grid-template-columns:1fr 1fr 1fr}.b6-peak .br-grid{grid-template-columns:1fr 1fr}
+@media(max-width:420px){.b6-peak .b4-sal-in{grid-template-columns:1fr 1fr}}

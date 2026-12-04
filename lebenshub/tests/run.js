@@ -431,6 +431,28 @@ async function page(browser, url, seed, extra) {
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
+    console.log('20) Ausbaustufe 6: Gate, Meilenstein, Themen, Entscheidungen, Exposé, Rechner, Discovery, Vorlaufkosten');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today();
+        S.lists.n = [{ id: 'g1', n: 'EnHyTech: Angebot Kohlbuck versenden', s: 0, d: '' }, { id: 'g2', n: 'Heideck rechnen', s: 1, d: '', done: t }, { id: 'g3', n: 'Exposé AP2 schreiben', s: 0, d: '' }];
+        S.brain = S.brain || {}; S.brain.facts = [{ id: 'f1', kind: 'Entscheidung', text: 'Erst zahlender Kunde, dann Anlagen.', at: '2026-12-01' }];
+        S.projects = [{ id: 'p1', tab: 'research', title: 'Altprojekt', stage: 'Idee', next: 'x', nextDate: H.add(t, -10) }];
+        S.spend = [{ d: t, eur: 1200, what: 'Test' }]; S.settings.sideOk = false; save();
+        TAB = 'startup'; render(); const st = document.body.textContent;
+        const gate = /1 Schritt wartet auf das Gate/.test(st), spend = /Grenze überschritten/.test(st), stale = /Altprojekt/.test(st), peak = /1,7 J\.|1,7 J/.test(document.querySelector('.b6-peak').textContent) || !!document.querySelector('.b6-peak');
+        document.querySelector('[data-act=b6Disc]').click(); const disc = S.disc[t.slice(0, 7)] === 1;
+        document.querySelector('[data-act=b6Pause]').click(); const paused = S.projects[0].stage === 'Pausiert';
+        TAB = 'research'; render(); const rs = document.body.textContent;
+        document.querySelector('[data-act=b6Ap][data-v=AP2]').click(); const ap = S.ap.AP2 === 1;
+        return { gate, spend, stale, peak, disc, paused, topics: !!document.querySelector('.b6-topics'), dec: /zahlender Kunde/.test(rs), ap, w: document.documentElement.scrollWidth <= innerWidth + 1 };
+      });
+      ok(r.gate && r.spend && r.stale && r.peak && r.disc && r.paused, 'Gründung: Gate, Vorlaufkosten, veraltete Projekte, Rechner, Discovery', r);
+      ok(r.topics && r.dec && r.ap && r.w, 'Forschung: Themen, Entscheidungen, Arbeitspakete', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   console.log(failed ? '\n' + failed + ' Test(s) fehlgeschlagen.' : '\nAlle Tests bestanden.');
   process.exit(failed ? 1 : 0);
