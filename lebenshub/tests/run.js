@@ -531,7 +531,7 @@ async function page(browser, url, seed, extra) {
         const t = H.today();
         S.settings.maxCards = 2; save(); TAB = 'today'; render();
         const more = !!document.querySelector('.b10-more'), tagged = !!document.querySelector('section[data-card]'), news = !!document.querySelector('.b10-news');
-        document.querySelector('[data-act=b10News]').click(); const newsGone = !document.querySelector('.b10-news') && S.settings.newsSeen === 'r10';
+        document.querySelector('[data-act=b20News]').click(); const newsGone = !document.querySelector('.b10-news') && S.settings.newsSeen === 'r20';
         S.lists.n.push({ id: 'pv1', n: 'Bank', t: 'IBAN DE89 3704 0044 0532 0130 00, Kundennummer: 12345678', s: 0 }); save(); render();
         const priv = !!document.querySelector('.b10-priv');
         document.querySelector('[data-act=b10Mask]').click(); const it = S.lists.n.find(x => x.id === 'pv1');
@@ -746,6 +746,27 @@ async function page(browser, url, seed, extra) {
       });
       ok(r.ms && r.rate && r.rc && r.ac && r.half && r.wait, 'Ritual-Schritte, Routinen-Quote, seltener machen, Wiedervorlage', r);
       ok(r.af && r.restored && r.wr, 'Automatik Energie → Fokus, Abendmodus ohne Datenänderung, Wochen-Review', r);
+      ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
+      await ctx.close();
+    }
+    console.log('34) Ausbaustufe 20: oberes Budget, Zwischenspeicher, Profile, Funktionen finden, Technik, Offline, Neuigkeiten');
+    {
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        const t = H.today(); S.settings.newsSeen = ''; S.settings.maxTop = 2; S.settings.maxCards = 6; S.settings.hideCards = [];
+        save(); TAB = 'today'; render();
+        const topN = (() => { const tt = []; let el = document.querySelector('#main') || document.body; return document.querySelectorAll('section[data-card]').length; })();
+        const news = !!document.querySelector('.b10-news') && /Stufen 11–20/.test(document.body.textContent), more = !!document.querySelector('.b10-more');
+        document.querySelector('[data-act=b20Prof][data-v=pruefung]').click(); const prof = S.settings.profile === 'pruefung' && S.settings.hideCards.includes('pitchCard') && !S.settings.hideCards.includes('compCard') && S.settings.newsSeen === 'r20';
+        TAB = 'settings'; render(); const pc = !!document.querySelector('.b20-prof'), fc = !!document.querySelector('.b20-find'), dg = /Darstellung \d+ ms/.test(document.body.textContent);
+        b20Q = 'Urlaub'; render(); const found = /Urlaubskonto/.test(document.querySelector('.b20-find').textContent) && /Leben/.test(document.querySelector('.b20-find').textContent);
+        document.querySelector('[data-act=b20Prof][data-v=alles]').click(); const all = S.settings.hideCards.length === 0;
+        const c1 = calDay(t); S.lists.t.push({ id: 'cc', n: 'Neu heute', d: t, s: 0 }); const c2 = calDay(t);
+        const sz = b20Sizes().length > 5, ms = b20Ms >= 0;
+        return { topN, news, more, prof, pc, fc, dg, found, all, cacheSync: c2.length >= c1.length, sz, ms };
+      });
+      ok(r.news && r.more && r.prof && r.all, 'Neuigkeiten, oberes Budget, Profile setzen und zurücksetzen', r);
+      ok(r.pc && r.fc && r.dg && r.found && r.sz && r.ms, 'Profil-Karte, Funktionen finden, Technik-Diagnose', r);
       ok(errs.length === 0, 'keine JavaScript-Fehler', errs.slice(0, 3));
       await ctx.close();
     }
