@@ -6,7 +6,7 @@
 const ART = { on: false, db: null, assets: null, sample: null, downloads: null, dictation: null, tts: null, ready: false, inbox: [], imgMax: 0,
   holder: Math.random().toString(36).slice(2) };
 const BLOBS = {}; // frisch hochgeladene Dateien (spart erneutes Laden)
-let artLastJson = '', artSaveT = null, artWriting = false, artAgain = false, artInboxBusy = false;
+let artFails = 0, artRetryT = null, artLastJson = '', artSaveT = null, artWriting = false, artAgain = false, artInboxBusy = false;
 
 /* Gemeinsame Bestätigung (im Artefakt gibt es kein confirm()/prompt()) */
 function askConfirm(msg, yes) {
@@ -21,20 +21,26 @@ function askText(title, ph) {
 }
 
 /* Große Bereiche liegen in eigenen Datenbank-Dokumenten (parts/<name>), damit hub/state klein bleibt.
-   Alter Stand mit know/brain direkt in hub/state wird beim ersten Speichern automatisch umgezogen. */
-const SPLIT = ['know', 'brain'];
+   Alter Stand mit diesen Feldern direkt in hub/state wird beim ersten Speichern automatisch umgezogen. */
+const SPLIT = ['know', 'brain', 'jobLog', 'fin', 'drafts'];
 const artPart = { json: {}, data: {}, loaded: {} };
 function artHubPart(s) { const o = Object.assign({}, s); SPLIT.forEach(k => { delete o[k]; }); return o; }
-/* Große Listen (z. B. Wissen) werden auf mehrere Dokumente verteilt: parts/<k> mit {data, n} und parts/<k>-2 … parts/<k>-n.
-   Grund: ein einzelnes Datenbank-Dokument darf nicht beliebig groß werden. */
-const PART_MAX = 180000;
-function artChunks(v) {
-  const j = JSON.stringify(v === undefined ? null : v);
-  if (j.length <= PART_MAX || !Array.isArray(v)) return [v];
-  const out = []; let cur = [], len = 2;
-  v.forEach(x => { const l = JSON.stringify(x).length + 1; if (cur.length && len + l > PART_MAX) { out.push(cur); cur = []; len = 2; } cur.push(x); len += l; });
-  if (cur.length) out.push(cur);
+/* Zu große Bereiche werden als JSON-Text in Stücke geteilt: parts/<k> = {js, n} und parts/<k>-2 … parts/<k>-n = {js}.
+   Kleine Bereiche bleiben lesbar als {data}. Älteres Format {data:[…], n} (Listen-Stücke) wird weiter gelesen. */
+const PART_MAX = 180000, HUB_MAX = 240000;
+function artChunks(j) {
+  if (j.length <= PART_MAX) return null;
+  const out = []; for (let i = 0; i < j.length; i += PART_MAX) out.push(j.slice(i, i + PART_MAX));
   return out;
+}
+async function artReadPart(k, raw, seq) {
+  const n = Math.max(1, +raw.n || 1);
+  if (n === 1) return typeof raw.js === 'string' ? JSON.parse(raw.js) : raw.data;
+  const more = await Promise.all(Array.from({ length: n - 1 }, (_, i) => ART.db.doc('parts/' + k + '-' + (i + 2)).get()));
+  if (seq !== artPartSeq[k]) throw Object.assign(new Error('veraltet'), { stale: true });
+  if (more.some(m => !m.exists)) throw new Error('Teil fehlt');
+  if (typeof raw.js === 'string') return JSON.parse(raw.js + more.map(m => String((m.data() || {}).js || '')).join(''));
+  return (raw.data || []).concat(...more.map(m => (m.data() || {}).data || []));
 }
 const artPartSeq = {};
 function artPartsInit() {
@@ -42,15 +48,9 @@ function artPartsInit() {
     if (sn.metadata && sn.metadata.hasPendingWrites) return;
     const seq = artPartSeq[k] = (artPartSeq[k] || 0) + 1;
     if (sn.exists) {
-      const raw = sn.data() || {}, n = Math.max(1, +raw.n || 1);
-      let d = raw.data;
-      if (n > 1 && Array.isArray(d)) {
-        try {
-          const more = await Promise.all(Array.from({ length: n - 1 }, (_, i) => ART.db.doc('parts/' + k + '-' + (i + 2)).get()));
-          if (seq !== artPartSeq[k]) return; // inzwischen neuer Stand
-          d = d.concat(...more.map(m => (m.exists && Array.isArray((m.data() || {}).data)) ? m.data().data : []));
-        } catch (e) { return; } // Teile nicht lesbar: nicht als geladen markieren, damit nichts überschrieben wird
-      }
+      let d;
+      try { d = await artReadPart(k, sn.data() || {}, seq); }
+      catch (e) { if (!e.stale) setTimeout(() => { if (seq === artPartSeq[k]) artPartRetry(k); }, 3000); return; } // nicht als geladen markieren → nichts wird überschrieben
       const j = JSON.stringify(d === undefined ? null : d);
       artPart.data[k] = JSON.parse(j);
       if (j !== artPart.json[k]) { artPart.json[k] = j; S[k] = JSON.parse(j); render(); }
@@ -58,6 +58,17 @@ function artPartsInit() {
     artPart.loaded[k] = true;
     if (ART.ready && SPLIT.every(x => artPart.loaded[x])) { artSave(); artProcessInbox(); }
   }, () => { artPart.loaded[k] = true; }));
+}
+/* Ein Teil war beim Laden unvollständig (z. B. gerade in Arbeit): einmal nachladen */
+async function artPartRetry(k) {
+  try {
+    const sn = await ART.db.doc('parts/' + k).get(), seq = artPartSeq[k] = (artPartSeq[k] || 0) + 1;
+    if (!sn.exists) { artPart.loaded[k] = true; return; }
+    const d = await artReadPart(k, sn.data() || {}, seq), j = JSON.stringify(d === undefined ? null : d);
+    artPart.data[k] = JSON.parse(j); if (j !== artPart.json[k]) { artPart.json[k] = j; S[k] = JSON.parse(j); render(); }
+    artPart.loaded[k] = true;
+    if (ART.ready && SPLIT.every(x => artPart.loaded[x])) { artSave(); artProcessInbox(); }
+  } catch (e) { if (!e.stale) toast('Ein Datenbereich konnte nicht vollständig geladen werden – Speichern pausiert, bitte später neu öffnen.'); }
 }
 async function artInit() {
   if (!(window.claude && typeof window.claude.use === 'function')) return;
@@ -98,6 +109,10 @@ async function artInit() {
 }
 
 function artSave() { if (!ART.db) return; clearTimeout(artSaveT); artSaveT = setTimeout(artSaveNow, 500); }
+/* Beim Verlassen oder Verstecken der Seite sofort speichern, statt auf den Zeitgeber zu warten */
+function artFlush() { if (ART.db && artSaveT) { clearTimeout(artSaveT); artSaveT = null; artSaveNow(); } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) artFlush(); });
+window.addEventListener('pagehide', artFlush);
 /* Kompakte Zusammenfassung für Claude-Jobs (parts/digest): spart Tokens, weil Jobs nicht den ganzen Hub lesen müssen */
 let artDigestAt = 0;
 function hubDigest() {
@@ -105,7 +120,7 @@ function hubDigest() {
   const lists = {};
   C.forEach(c => { if (/-alt$/.test(c.tab) || c.tab === 'files') return; const L = S.lists[c.k].filter(it => !isDone(c, it) && !(c.k === 't' && it.d && it.d < t)); if (L.length) lists[c.k] = L.map(it => [it.id, it.n, cut(it.t, 120), it.d || '', c.st ? c.st[it.s] : '', it.prep ? 'prep' : ''].filter((v, i) => v !== '' || i < 2)); });
   const K = typeof know === 'function' ? know() : [], B = typeof brain === 'function' ? brain() : {}, F = S.fin || {}, R = F.radar || {};
-  return { stand: t, hinweis: 'Kompakte Sicht. Volle Daten: collection hub/state und parts/know (bei Feld n zusätzlich parts/know-2 … parts/know-n).', listen: lists,
+  return { stand: t, hinweis: 'Kompakte Sicht. Volle Daten: hub/state sowie parts/know, parts/brain, parts/jobLog, parts/fin, parts/drafts (Feld data; bei großen Teilen Feld js als JSON-Text, verteilt auf parts/<name>, parts/<name>-2 … -n).', listen: lists,
     routinen: S.routines.map(r => [r.n, r.last || '']), projekte: (S.projects || []).map(p => [p.id, p.tab, p.title, p.stage, p.next, p.nextDate]),
     arbeit: S.work || {}, finanzen: { konten: (F.accounts || []).map(a => [a.name, a.type || '']), positionen: (F.positions || []).map(p => [p.name, p.isin || '', p.qty || '', p.price || p.value || '', p.date || '', p.sym || '']), ziele: (F.goals || []).map(g => [g.name, g.target, g.date || '']), verlauf: (F.history || []).slice(-6).map(h => [h.d, Math.round(h.total || 0)]), radar: { stand: R.asOf || '', items: (R.items || []).map(i => [i.name, i.cat, i.val]) } },
     fokus: (() => { try { return typeof boostSnapshot === 'function' ? boostSnapshot() : null; } catch (e) { return null; } })(),
@@ -125,24 +140,20 @@ async function artSaveNow() {
   const j = JSON.stringify(artHubPart(S)), at = new Date().toISOString();
   const parts = SPLIT.map(k => [k, JSON.stringify(S[k] === undefined ? null : S[k])]).filter(x => x[1] !== artPart.json[x[0]]);
   if (j === artLastJson && !parts.length) return;
-  const NAMES = { know: 'Wissen', brain: 'Gehirn' };
-  const tooBig = (k, pj) => artChunks(JSON.parse(pj)).some(c => JSON.stringify(c === undefined ? null : c).length > 240000);
-  const big = parts.filter(([k, pj]) => tooBig(k, pj)).map(x => x[0]);
-  if (big.length) toast('Bereich „' + big.map(k => NAMES[k] || k).join(', ') + '“ ist zu groß zum Speichern bei Claude – bitte alte Einträge aufräumen.');
-  const hubOk = j.length <= 240000;
+  const hubOk = j.length <= HUB_MAX;
   if (!hubOk) toast('Der Hub-Stand ist zu groß zum Speichern bei Claude – bitte alte Einträge aufräumen.');
   artWriting = true;
   try {
     for (const [k, pj] of parts) {
-      if (big.includes(k)) continue;
-      const ch = artChunks(JSON.parse(pj));
-      for (let i = 1; i < ch.length; i++) await ART.db.doc('parts/' + k + '-' + (i + 1)).set({ data: ch[i], at });
-      await ART.db.doc('parts/' + k).set(ch.length > 1 ? { data: ch[0], n: ch.length, at } : { data: ch[0], at });
+      const ch = artChunks(pj);
+      if (ch) { for (let i = 1; i < ch.length; i++) await ART.db.doc('parts/' + k + '-' + (i + 1)).set({ js: ch[i], at }); }
+      await ART.db.doc('parts/' + k).set(ch ? { js: ch[0], n: ch.length, at } : { data: JSON.parse(pj), at });
       artPart.json[k] = pj; artPart.data[k] = JSON.parse(pj);
     }
     if (hubOk && j !== artLastJson) { artLastJson = j; await ART.db.doc('hub/state').set({ state: JSON.parse(j), at }); }
     artWriteDigest(at);
-  } catch (e) { artLastJson = ''; SPLIT.forEach(k => { artPart.json[k] = ''; }); toast('Speichern bei Claude fehlgeschlagen (' + (e.code || '?') + ').'); }
+    artFails = 0;
+  } catch (e) { artLastJson = ''; SPLIT.forEach(k => { artPart.json[k] = ''; }); artFails++; if (artFails === 1 || artFails % 5 === 0) toast('Speichern bei Claude fehlgeschlagen (' + (e.code || '?') + ') – neuer Versuch läuft automatisch.'); clearTimeout(artRetryT); artRetryT = setTimeout(artSaveNow, Math.min(120000, 4000 * Math.pow(2, Math.min(artFails, 5)))); }
   artWriting = false;
   if (artAgain) { artAgain = false; artSaveNow(); }
 }

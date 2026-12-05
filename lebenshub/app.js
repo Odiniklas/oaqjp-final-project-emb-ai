@@ -66,7 +66,10 @@ try { TAB = sessionStorage.getItem(K + '-tab') || 'today'; } catch (e) { /* egal
 
 function save(msg) {
   if (typeof bxStampDone === 'function') bxStampDone();
-  try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { if (!ART.db) toast('Speichern fehlgeschlagen'); }
+  try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {
+    /* Gerätespeicher voll: ohne die großen Bereiche lokal sichern (sie liegen bei Claude in parts/*) */
+    try { localStorage.setItem(K, JSON.stringify(typeof artHubPart === 'function' && ART.db ? artHubPart(S) : S)); } catch (e2) { if (!ART.db) toast('Speichern auf dem Gerät fehlgeschlagen – Speicher voll. Bitte Backup erstellen.'); }
+  }
   if (typeof artSave === 'function') artSave();
   render();
   syncData().then(checkNotify);
@@ -324,17 +327,23 @@ function render() {
   $('nav').innerHTML = TABS.map(([id, l]) => `<button class="${TAB === id ? 'on' : ''}" data-act="tab" data-v="${id}" ${TAB === id ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>${l}${(id === 'today' || id === 'routines') && nd ? `<span class="badge">${nd}</span>` : ''}</button>`).join('');
   document.querySelector('.top [data-v=settings]').classList.toggle('on', TAB === 'settings');
   let h;
-  if (TAB === 'today') h = askBar() + (typeof hubCards === 'function' ? hubCards('todayTop') : '') + viewToday() + (typeof hubCards === 'function' ? hubCards('today') : '') + (typeof reviewCard === 'function' ? reviewCard() : '');
-  else if (TAB === 'routines') h = viewRoutines();
-  else if (TAB === 'life') h = typeof lifeView === 'function' ? lifeView() : '';
-  else if (TAB === 'cal') h = typeof calView === 'function' ? calView() : '';
-  else if (TAB === 'settings') h = viewSettings();
-  else if (TAB === 'startup') h = startupView();
-  else if (TAB === 'projects') h = typeof projectsView === 'function' ? projectsView() : '';
-  else if (TAB === 'learn') h = learnView();
-  else if (TAB === 'chat') h = typeof viewChat === 'function' ? viewChat() : '';
-  else h = (TAB === 'money' && typeof finView === 'function' ? finView() : '') + (TAB === 'money' && typeof radarCard === 'function' ? radarCard() : '') + (TAB === 'health' && typeof healthView === 'function' ? healthView() : '') + (TAB === 'health' && typeof bridgeCard === 'function' ? bridgeCard() : '') + (TAB === 'health' && typeof patternCard === 'function' ? patternCard() : '') + (TAB === 'work' && typeof workView === 'function' ? workView() : '') + (TAB === 'work' && typeof workCard === 'function' ? workCard() : '') + (TAB === 'research' && typeof researchView === 'function' ? researchView() : '') + (TAB === 'files' && typeof lageCard === 'function' ? lageCard() : '') + (TAB === 'files' ? upCard() : '') + (TAB === 'files' && typeof brainView === 'function' ? brainView() : '') + (TAB === 'files' && typeof promptCard === 'function' ? promptCard() : '') + (TAB === 'files' && typeof ttCard === 'function' ? ttCard() : '') + (TAB === 'files' && typeof promoCard === 'function' ? promoCard() : '') + (TAB === 'files' && typeof knowView === 'function' ? knowView() + '<h2 class="sect">Ablage – deine Unterlagen</h2>' : '') + C.filter(c => c.tab === TAB && !(c.hideEmpty && !S.lists[c.k].length)).map(c => listCard(c)).join('') + (typeof docsCard === 'function' && TAB !== 'files' && TAB !== 'research' ? docsCard(TAB) : '');
-  if (TAB !== 'today' && typeof hubCards === 'function') h = hubCards(TAB) + h;
+  try {
+    if (TAB === 'today') h = askBar() + (typeof hubCards === 'function' ? hubCards('todayTop') : '') + viewToday() + (typeof hubCards === 'function' ? hubCards('today') : '') + (typeof reviewCard === 'function' ? reviewCard() : '');
+    else if (TAB === 'routines') h = viewRoutines();
+    else if (TAB === 'life') h = typeof lifeView === 'function' ? lifeView() : '';
+    else if (TAB === 'cal') h = typeof calView === 'function' ? calView() : '';
+    else if (TAB === 'settings') h = viewSettings();
+    else if (TAB === 'startup') h = startupView();
+    else if (TAB === 'projects') h = typeof projectsView === 'function' ? projectsView() : '';
+    else if (TAB === 'learn') h = learnView();
+    else if (TAB === 'chat') h = typeof viewChat === 'function' ? viewChat() : '';
+    else h = (TAB === 'money' && typeof finView === 'function' ? finView() : '') + (TAB === 'money' && typeof radarCard === 'function' ? radarCard() : '') + (TAB === 'health' && typeof healthView === 'function' ? healthView() : '') + (TAB === 'health' && typeof bridgeCard === 'function' ? bridgeCard() : '') + (TAB === 'health' && typeof patternCard === 'function' ? patternCard() : '') + (TAB === 'work' && typeof workView === 'function' ? workView() : '') + (TAB === 'work' && typeof workCard === 'function' ? workCard() : '') + (TAB === 'research' && typeof researchView === 'function' ? researchView() : '') + (TAB === 'files' && typeof lageCard === 'function' ? lageCard() : '') + (TAB === 'files' ? upCard() : '') + (TAB === 'files' && typeof brainView === 'function' ? brainView() : '') + (TAB === 'files' && typeof promptCard === 'function' ? promptCard() : '') + (TAB === 'files' && typeof ttCard === 'function' ? ttCard() : '') + (TAB === 'files' && typeof promoCard === 'function' ? promoCard() : '') + (TAB === 'files' && typeof knowView === 'function' ? knowView() + '<h2 class="sect">Ablage – deine Unterlagen</h2>' : '') + C.filter(c => c.tab === TAB && !(c.hideEmpty && !S.lists[c.k].length)).map(c => listCard(c)).join('') + (typeof docsCard === 'function' && TAB !== 'files' && TAB !== 'research' ? docsCard(TAB) : '');
+    if (TAB !== 'today' && typeof hubCards === 'function') h = hubCards(TAB) + h;
+  } catch (e) {
+    /* Ein Fehler in einem Bereich darf nie die ganze App leeren */
+    try { console.error(e); } catch (e2) { /* egal */ }
+    h = `<section class="card wide"><h2>Dieser Bereich hat gerade einen Fehler</h2><div class="hint">Deine Daten sind nicht betroffen. ${esc(String((e && e.message) || e).slice(0, 160))}</div><div class="btns"><button class="btn" data-act="tab" data-v="today">Zu Heute</button></div></section>`;
+  }
   $('body').innerHTML = h;
   if (TAB === 'chat' && typeof scrollChat === 'function') scrollChat();
   if (TAB === 'settings') $('theme').value = S.settings.theme;
