@@ -81,7 +81,7 @@ Der Test prüft:
 
 ## Tests
 
-- **Lokal**: `node lebenshub/tests/run.js` startet alle 45 Abschnitte. `node lebenshub/tests/run.js 40-45` startet nur einen Teil.
+- **Lokal**: `node lebenshub/tests/run.js` startet alle 46 Abschnitte. `node lebenshub/tests/run.js 40-45` startet nur einen Teil.
 - **Prüfung auf Barrierefreiheit** (axe-core): läuft mit, wenn `axe-core` installiert ist oder `AXE_PATH` gesetzt ist.
 - **CI** (`.github/workflows/lebenshub-tests.yml`): Syntaxprüfung, Datenschutz-Scan und alle Tests.
 

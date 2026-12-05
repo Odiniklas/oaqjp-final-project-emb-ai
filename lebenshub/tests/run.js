@@ -1094,6 +1094,24 @@ async function page(browser, url, seed, extra) {
       await ctx.close();
     }
 
+
+    if (sec(46)) {
+      console.log('46) Live-Wetter über Open-Meteo ohne Connector, Rückfall auf den Job');
+      const fake = `const __f0=window.fetch;window.__wxFail=false;window.fetch=async(u,o)=>{u=String(u);if(/open-meteo/.test(u)){if(window.__wxFail)throw new TypeError('blocked');window.__wxUrls=(window.__wxUrls||[]).concat(u);const j=/geocoding/.test(u)?{results:[{name:'Roth',latitude:49.2461,longitude:11.0911}]}:{daily:{time:['2026-12-05','2026-12-06','2026-12-07','2026-12-08'],weather_code:[3,61,0,95],temperature_2m_max:[4.2,6,2,8],temperature_2m_min:[-1,1,-3,2],precipitation_probability_max:[10,80,0,60]}};return new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}})}return __f0(u,o)};`;
+      const { p, errs, ctx } = await page(browser, url, FIX, fake);
+      const r = await p.evaluate(async () => {
+        S.weather = { place: 'Roth', at: '2026-12-05T05:00:00Z', src: 'Job', alert: '', tip: 'Jacke', days: [{ d: '2026-12-05', tmin: 0, tmax: 3, rain: 20, desc: 'Wolkig' }] };
+        await wxLive(true);
+        const ok1 = { src: S.weather.src, n: S.weather.days.length, desc: S.weather.days[1].desc, tmax: S.weather.days[0].tmax, tip: S.weather.tip, geo: S.settings.wxGeo, urls: (window.__wxUrls || []).length };
+        window.__wxFail = true; S.settings.wxGeo = null;
+        const before = JSON.stringify(S.weather); await wxLive(true);
+        return Object.assign(ok1, { kept: JSON.stringify(S.weather) === before, toast: (document.querySelector('.toast') || {}).textContent || '' });
+      });
+      ok(r.src === 'Open-Meteo' && r.n === 4 && r.desc === 'Leichter Regen' && r.tmax === 4.2 && r.urls === 2, 'Vorhersage kommt von Open-Meteo, Wettercodes auf Deutsch', r);
+      ok(r.kept && /täglichen Wetter-Job/.test(r.toast), 'ohne Netz bleibt die Job-Vorhersage stehen, mit Hinweis', r);
+      ok(!errs.length, 'keine JavaScript-Fehler', errs);
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   sec(0); const slow = TIMES.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
   console.log('\nDauer ' + Math.round((Date.now() - T0) / 1000) + ' s · langsamste Abschnitte: ' + slow.map(([n, ms]) => n + ') ' + (ms / 1000).toFixed(1) + ' s').join(', ') + (ONLY.size ? ' · nur ' + [...ONLY].join(',') : ''));

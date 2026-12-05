@@ -70,7 +70,7 @@ function learnView() {
 
 const AUTO = [
   { n: 'Themenbriefing', w: 'täglich', t: '06:35', g: 'd', re: /themenbriefing/i, rk: 'themenbriefing', a: '8 Meldungen des Tages (Energie, KI, Tech, Wirtschaft), Startup- & Zukunftsradar und 10 Quizfragen. Du antwortest im Format „1B, 2D, 3A …“.' },
-  { n: 'Wetter', w: 'täglich', t: '05:52', g: 'd', re: /wetter/i, a: 'Morgenwetter für Hilpoltstein mit Warnlage und einem Tipp für Alltag/Training (Quelle DWD/AccuWeather).' },
+  { n: 'Wetter', w: 'täglich', t: '05:52', g: 'd', re: /wetter/i, a: 'Morgenwetter für Hilpoltstein mit Warnlage und einem Tipp für Alltag/Training (Quelle DWD/Open-Meteo).' },
   { n: 'Wissensagent', w: 'Mo · Mi · Fr', t: '07:23', g: 'w', re: /wissensagent/i, a: '5–8 neue Paper, mindestens 2 für die Promotionsfrage (AP1–AP8), dazu die Top 5 des Tages. Nur belegte Quellen.' },
   { n: 'Kurse (Alpha Vantage)', w: 'Mo – Fr', t: '22:41', g: 'w', re: /kurs/i, a: 'Depot-Kurse über Alpha Vantage. Mo–Do Kurzlauf, Freitag Wochenlauf mit Watchlist. Keine Anlageberatung.' },
   { n: 'Content-Agent', w: 'montags', t: '17:37', g: 'w', re: /content/i, a: '2 LinkedIn-Entwürfe und 1 Newsletter-Entwurf. Nichts wird veröffentlicht, du gibst im Hub frei.' },

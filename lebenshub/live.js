@@ -1,10 +1,10 @@
 /* Lebenshub – Live-Daten über die Connectors des Nutzers (Capability „mcp“):
-   AccuWeather → Wettervorhersage + amtliche Warnungen (ersetzt bis zum nächsten Job-Lauf die Websuche),
+   Wetter kommt ohne Connector direkt von Open-Meteo (kostenlos, ohne Schlüssel),
    Alpha Vantage → aktuelle Kurse der Depot-Positionen (in EUR umgerechnet).
    Im Code stehen keine Orte oder Depotdaten: Ort kommt aus S.weather.place, Positionen aus S.fin.
    Alpha Vantage (kostenloser Schlüssel): höchstens 1 Anfrage pro Sekunde und 25 am Tag → sparsam, mit Pause und Cache. */
 'use strict';
-const WX_SRV = 'AccuWeather', AV_SRV = 'Alpha Vantage MCP Server';
+const AV_SRV = 'Alpha Vantage MCP Server';
 let wxBusy = false, avBusy = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function livePayload(r) {
@@ -19,37 +19,35 @@ function liveErr(e, name) {
 }
 const n1 = v => { const x = parseFloat(v); return isFinite(x) ? Math.round(x * 10) / 10 : null; };
 
-/* ---------- Wetter (AccuWeather) ---------- */
+/* ---------- Wetter (Open-Meteo, kostenlos, ohne Schlüssel; Modelle u. a. vom DWD) ----------
+   Ist die Schnittstelle in der Ansicht nicht erreichbar, bleibt die Vorhersage des täglichen Wetter-Jobs stehen. */
+const WMO = { 0: 'Sonnig', 1: 'Überwiegend sonnig', 2: 'Teils wolkig', 3: 'Bedeckt', 45: 'Nebel', 48: 'Nebel mit Reif', 51: 'Leichter Niesel', 53: 'Niesel', 55: 'Starker Niesel', 56: 'Gefrierender Niesel', 57: 'Gefrierender Niesel', 61: 'Leichter Regen', 63: 'Regen', 65: 'Starker Regen', 66: 'Gefrierender Regen', 67: 'Gefrierender Regen', 71: 'Leichter Schnee', 73: 'Schnee', 75: 'Starker Schnee', 77: 'Schneegriesel', 80: 'Regenschauer', 81: 'Regenschauer', 82: 'Heftige Schauer', 85: 'Schneeschauer', 86: 'Starke Schneeschauer', 95: 'Gewitter', 96: 'Gewitter mit Hagel', 99: 'Gewitter mit Hagel' };
+async function wxGet(u) { const r = await fetch(u); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { code: 'http' }); return r.json(); }
 async function wxLive(manual) {
-  if (!ART.mcp || wxBusy) { if (manual && !ART.mcp) toast('Live-Wetter geht nur im Lebenshub in Claude.'); return; }
+  if (wxBusy) return;
   const W = S.weather || {}, place = W.place || (S.settings && S.settings.wxPlace) || '';
   if (!place) { if (manual) toast('Noch kein Ort bekannt – der Wetter-Job legt ihn beim ersten Lauf fest.'); return; }
   wxBusy = true;
   try {
     const st = S.settings;
-    if (!st.wxKey || st.wxKeyPlace !== place) {
-      const r = await liveCall(WX_SRV, 'widgets-search-claude', { queryParams: { query: place } });
-      const hit = r && Array.isArray(r.results) ? r.results[0] : null;
-      if (!hit || !hit.locationKey) throw Object.assign(new Error('Ort nicht gefunden'), { code: 'kein Ort' });
-      st.wxKey = String(hit.locationKey); st.wxKeyPlace = place;
+    if (!st.wxGeo || st.wxGeoPlace !== place) {
+      const g = await wxGet('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(place.replace(/,.*$/, '').trim()));
+      const hit = g && Array.isArray(g.results) ? g.results[0] : null;
+      if (!hit || !isFinite(hit.latitude) || !isFinite(hit.longitude)) throw Object.assign(new Error('Ort nicht gefunden'), { code: 'kein Ort' });
+      st.wxGeo = [+hit.latitude.toFixed(3), +hit.longitude.toFixed(3)]; st.wxGeoPlace = place;
     }
-    const r = await liveCall(WX_SRV, 'widgets-daily-claude', { queryParams: { locationKey: st.wxKey, unit: 'metric', lang: 'de' } });
-    const F = r && Array.isArray(r.dailyForecast) ? r.dailyForecast : [];
-    const days = F.slice(0, 4).map(f => {
-      const dy = f.day || {}, nt = f.night || {};
-      const rain = Math.max(dy.rainProbabilityValue || 0, dy.snowProbabilityValue || 0, parseFloat(dy.precip) || 0);
-      return { d: String(f.date || '').slice(0, 10), tmin: n1(nt.temperature), tmax: n1(dy.temperature), rain: Math.round(rain), desc: String(dy.phrase || dy.iconPhrase || '').slice(0, 80) };
-    }).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d.d));
+    const r = await wxGet('https://api.open-meteo.com/v1/forecast?latitude=' + st.wxGeo[0] + '&longitude=' + st.wxGeo[1] + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=4');
+    const D = (r && r.daily) || {}, T = Array.isArray(D.time) ? D.time : [];
+    const days = T.slice(0, 4).map((d, i) => ({ d: String(d).slice(0, 10), tmin: n1((D.temperature_2m_min || [])[i]), tmax: n1((D.temperature_2m_max || [])[i]), rain: n1((D.precipitation_probability_max || [])[i]), desc: WMO[(D.weather_code || [])[i]] || '' }))
+      .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d.d));
     if (!days.length) throw Object.assign(new Error('keine Vorhersage'), { code: 'leer' });
-    const al = (r.alerts || []).find(a => a && a.isActive !== false);
-    const alert = al ? String(al.alertName || al.name || 'Wetterwarnung').slice(0, 80) + (al.endDate ? ' bis ' + String(al.endDate).replace(/^\w+,\s*/, '') + (al.endTime ? ' ' + al.endTime : '') : '') : '';
     const sameDay = W.days && W.days[0] && W.days[0].d === days[0].d;
-    S.weather = { place, tip: sameDay ? (W.tip || '') : '', alert, src: 'AccuWeather', at: new Date().toISOString(), days };
-    save(manual ? 'Wetter aktualisiert (AccuWeather)' : undefined);
-  } catch (e) { if (manual) toast(liveErr(e, 'AccuWeather')); }
+    S.weather = { place, tip: sameDay ? (W.tip || '') : '', alert: sameDay ? (W.alert || '') : '', src: 'Open-Meteo', at: new Date().toISOString(), days };
+    save(manual ? 'Wetter aktualisiert (Open-Meteo)' : undefined);
+  } catch (e) { if (manual) toast('Live-Wetter gerade nicht erreichbar – es gilt die Vorhersage vom täglichen Wetter-Job.'); }
   finally { wxBusy = false; }
 }
-function wxAuto() { const W = S.weather; if (ART.mcp && W && W.place && (!W.at || W.src !== 'AccuWeather' || Date.now() - Date.parse(W.at) > 3 * 36e5)) wxLive(false); }
+function wxAuto() { const W = S.weather; if (W && W.place && (!W.at || W.src !== 'Open-Meteo' || Date.now() - Date.parse(W.at) > 3 * 36e5)) wxLive(false); }
 
 /* ---------- Kurse (Alpha Vantage) ---------- */
 function avPick(r) {
