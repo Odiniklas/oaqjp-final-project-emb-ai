@@ -25,15 +25,37 @@ function askText(title, ph) {
 const SPLIT = ['know', 'brain'];
 const artPart = { json: {}, data: {}, loaded: {} };
 function artHubPart(s) { const o = Object.assign({}, s); SPLIT.forEach(k => { delete o[k]; }); return o; }
+/* Große Listen (z. B. Wissen) werden auf mehrere Dokumente verteilt: parts/<k> mit {data, n} und parts/<k>-2 … parts/<k>-n.
+   Grund: ein einzelnes Datenbank-Dokument darf nicht beliebig groß werden. */
+const PART_MAX = 180000;
+function artChunks(v) {
+  const j = JSON.stringify(v === undefined ? null : v);
+  if (j.length <= PART_MAX || !Array.isArray(v)) return [v];
+  const out = []; let cur = [], len = 2;
+  v.forEach(x => { const l = JSON.stringify(x).length + 1; if (cur.length && len + l > PART_MAX) { out.push(cur); cur = []; len = 2; } cur.push(x); len += l; });
+  if (cur.length) out.push(cur);
+  return out;
+}
+const artPartSeq = {};
 function artPartsInit() {
-  SPLIT.forEach(k => ART.db.doc('parts/' + k).onSnapshot(sn => {
+  SPLIT.forEach(k => ART.db.doc('parts/' + k).onSnapshot(async sn => {
     if (sn.metadata && sn.metadata.hasPendingWrites) return;
-    artPart.loaded[k] = true;
+    const seq = artPartSeq[k] = (artPartSeq[k] || 0) + 1;
     if (sn.exists) {
-      const d = (sn.data() || {}).data, j = JSON.stringify(d === undefined ? null : d);
+      const raw = sn.data() || {}, n = Math.max(1, +raw.n || 1);
+      let d = raw.data;
+      if (n > 1 && Array.isArray(d)) {
+        try {
+          const more = await Promise.all(Array.from({ length: n - 1 }, (_, i) => ART.db.doc('parts/' + k + '-' + (i + 2)).get()));
+          if (seq !== artPartSeq[k]) return; // inzwischen neuer Stand
+          d = d.concat(...more.map(m => (m.exists && Array.isArray((m.data() || {}).data)) ? m.data().data : []));
+        } catch (e) { return; } // Teile nicht lesbar: nicht als geladen markieren, damit nichts überschrieben wird
+      }
+      const j = JSON.stringify(d === undefined ? null : d);
       artPart.data[k] = JSON.parse(j);
       if (j !== artPart.json[k]) { artPart.json[k] = j; S[k] = JSON.parse(j); render(); }
     }
+    artPart.loaded[k] = true;
     if (ART.ready && SPLIT.every(x => artPart.loaded[x])) { artSave(); artProcessInbox(); }
   }, () => { artPart.loaded[k] = true; }));
 }
@@ -83,7 +105,7 @@ function hubDigest() {
   const lists = {};
   C.forEach(c => { if (/-alt$/.test(c.tab) || c.tab === 'files') return; const L = S.lists[c.k].filter(it => !isDone(c, it) && !(c.k === 't' && it.d && it.d < t)); if (L.length) lists[c.k] = L.map(it => [it.id, it.n, cut(it.t, 120), it.d || '', c.st ? c.st[it.s] : '', it.prep ? 'prep' : ''].filter((v, i) => v !== '' || i < 2)); });
   const K = typeof know === 'function' ? know() : [], B = typeof brain === 'function' ? brain() : {}, F = S.fin || {}, R = F.radar || {};
-  return { stand: t, hinweis: 'Kompakte Sicht. Volle Daten: collection hub/state und parts/know.', listen: lists,
+  return { stand: t, hinweis: 'Kompakte Sicht. Volle Daten: collection hub/state und parts/know (bei Feld n zusätzlich parts/know-2 … parts/know-n).', listen: lists,
     routinen: S.routines.map(r => [r.n, r.last || '']), projekte: (S.projects || []).map(p => [p.id, p.tab, p.title, p.stage, p.next, p.nextDate]),
     arbeit: S.work || {}, finanzen: { konten: (F.accounts || []).map(a => [a.name, a.type || '']), positionen: (F.positions || []).map(p => [p.name, p.isin || '', p.qty || '', p.price || p.value || '', p.date || '', p.sym || '']), ziele: (F.goals || []).map(g => [g.name, g.target, g.date || '']), verlauf: (F.history || []).slice(-6).map(h => [h.d, Math.round(h.total || 0)]), radar: { stand: R.asOf || '', items: (R.items || []).map(i => [i.name, i.cat, i.val]) } },
     fokus: (() => { try { return typeof boostSnapshot === 'function' ? boostSnapshot() : null; } catch (e) { return null; } })(),
@@ -103,12 +125,22 @@ async function artSaveNow() {
   const j = JSON.stringify(artHubPart(S)), at = new Date().toISOString();
   const parts = SPLIT.map(k => [k, JSON.stringify(S[k] === undefined ? null : S[k])]).filter(x => x[1] !== artPart.json[x[0]]);
   if (j === artLastJson && !parts.length) return;
-  const big = [['Hub', j]].concat(parts).find(x => x[1].length > 240000);
-  if (big) { toast('Bereich „' + big[0] + '“ ist zu groß zum Speichern bei Claude – bitte alte Einträge aufräumen.'); return; }
+  const NAMES = { know: 'Wissen', brain: 'Gehirn' };
+  const tooBig = (k, pj) => artChunks(JSON.parse(pj)).some(c => JSON.stringify(c === undefined ? null : c).length > 240000);
+  const big = parts.filter(([k, pj]) => tooBig(k, pj)).map(x => x[0]);
+  if (big.length) toast('Bereich „' + big.map(k => NAMES[k] || k).join(', ') + '“ ist zu groß zum Speichern bei Claude – bitte alte Einträge aufräumen.');
+  const hubOk = j.length <= 240000;
+  if (!hubOk) toast('Der Hub-Stand ist zu groß zum Speichern bei Claude – bitte alte Einträge aufräumen.');
   artWriting = true;
   try {
-    for (const [k, pj] of parts) { await ART.db.doc('parts/' + k).set({ data: JSON.parse(pj), at }); artPart.json[k] = pj; artPart.data[k] = JSON.parse(pj); }
-    if (j !== artLastJson) { artLastJson = j; await ART.db.doc('hub/state').set({ state: JSON.parse(j), at }); }
+    for (const [k, pj] of parts) {
+      if (big.includes(k)) continue;
+      const ch = artChunks(JSON.parse(pj));
+      for (let i = 1; i < ch.length; i++) await ART.db.doc('parts/' + k + '-' + (i + 1)).set({ data: ch[i], at });
+      await ART.db.doc('parts/' + k).set(ch.length > 1 ? { data: ch[0], n: ch.length, at } : { data: ch[0], at });
+      artPart.json[k] = pj; artPart.data[k] = JSON.parse(pj);
+    }
+    if (hubOk && j !== artLastJson) { artLastJson = j; await ART.db.doc('hub/state').set({ state: JSON.parse(j), at }); }
     artWriteDigest(at);
   } catch (e) { artLastJson = ''; SPLIT.forEach(k => { artPart.json[k] = ''; }); toast('Speichern bei Claude fehlgeschlagen (' + (e.code || '?') + ').'); }
   artWriting = false;

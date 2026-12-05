@@ -77,7 +77,15 @@ async function page(browser, url, seed, extra) {
       await p.waitForTimeout(1200);
       const r2 = await p.evaluate(() => ({ part: __store['parts/know'].data.length, hubKnow: 'know' in __store['hub/state'].state }));
       ok(r2.part === 2 && !r2.hubKnow, 'neuer Wissenseintrag landet in parts/know', r2);
-      await ctx.close();
+      await p.evaluate(() => { for (let i = 0; i < 160; i++) know().push({ id: 'big' + i, title: 'Groß ' + i, kind: 'Notiz', summary: 'x'.repeat(3000), points: [], tags: ['Startup'], status: 'Gelesen', added: '2026-12-01' }); save(); });
+      await p.waitForTimeout(1500);
+      const r3 = await p.evaluate(() => ({ n: __store['parts/know'].n, sizes: Object.keys(__store).filter(k => /^parts\/know/.test(k)).map(k => JSON.stringify(__store[k]).length), hub: !!__store['hub/state'], toast: (document.querySelector('.toast') || {}).textContent || '' }));
+      ok(r3.n >= 3 && r3.sizes.every(x => x < 240000) && !/zu groß/.test(r3.toast), 'großes Wissen wird auf mehrere Dokumente verteilt, ohne Warnung', r3);
+      const { p: p2, ctx: ctx2 } = await page(browser, url, FIX, 'window.__store=Object.assign(window.__store||{},' + JSON.stringify(await p.evaluate(() => { const o = {}; Object.keys(__store).filter(k => /^(parts|hub)\//.test(k)).forEach(k => { o[k] = __store[k]; }); return o; })) + ');');
+      await p2.waitForTimeout(1500);
+      const r4 = await p2.evaluate(() => S.know.length);
+      ok(r4 === 162, 'verteiltes Wissen wird beim Laden vollständig zusammengesetzt', r4);
+      await ctx2.close(); await ctx.close();
     }
 
     if (sec(5)) {
