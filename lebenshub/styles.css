@@ -40,7 +40,7 @@ textarea{resize:vertical;min-height:60px}
 .bar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .3s}
 .empty{color:var(--mut);padding:6px 0}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:var(--nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--bd);padding:6px 4px calc(env(safe-area-inset-bottom,0px) + 6px);z-index:5}
-.nav button,.nav a.nl{flex:1;max-width:120px;background:none;border:0;color:var(--mut);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;position:relative}
+.nav button{flex:1;max-width:120px;background:none;border:0;color:var(--mut);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;position:relative}
 .nav button.on{color:var(--ac);font-weight:600}
 .nav .badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--wr);color:#fff;border-radius:99px;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px}
 dialog{border:1px solid var(--bd);border-radius:18px;background:var(--card);color:var(--tx);padding:0;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 40px)}
@@ -72,7 +72,7 @@ input[type=password]{flex:1;min-width:0;padding:9px 10px;border-radius:10px;bord
 .chatbar{display:flex;gap:6px;align-items:flex-end;margin-top:8px}
 .chatbar textarea{flex:1;min-height:42px;max-height:120px;resize:none;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
 .chatbar .icon-btn{flex:none;font-size:18px}.chatbar .btn{flex:none;height:42px}
-.nav button,.nav a.nl{font-size:10px;min-width:0}.nav button svg,.nav a.nl svg{width:21px;height:21px}
+.nav button{font-size:10px;min-width:0}.nav button svg{width:21px;height:21px}
 /* iPhone: 16px verhindert das automatische Hineinzoomen beim Tippen */
 input[type=text],input[type=date],input[type=time],input[type=number],input[type=password],select,textarea,.chatbar textarea{font-size:16px}
 button,.nav,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -112,7 +112,7 @@ body.kb .chat .msgs{max-height:calc(100dvh - 200px)}
 .fin-acc,.fin-v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
 .fin-v small{display:block;font-weight:600;font-size:12px}
 .card h2 .t{font-size:16px;font-weight:700}
-@media (min-width:700px){.nav{justify-content:center;gap:8px}.nav button,.nav a.nl{max-width:96px}}
+@media (min-width:700px){.nav{justify-content:center;gap:8px}.nav button{max-width:96px}}
 .know input[type=search]{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:16px;margin-bottom:8px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 h2.sect{grid-column:1/-1;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:10px 2px 0}
@@ -182,7 +182,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .fin-planline{margin-top:8px}.tags.wrap{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .top-btns{display:flex;gap:8px}.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.up-grid .btn:first-child{grid-column:1/-1}
 .upbig{grid-column:1/-1;display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:2px dashed var(--ac);border-radius:16px;background:var(--ac2);color:var(--ac);font:inherit;font-weight:600;font-size:16px;cursor:pointer;text-align:left}.upbig small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
-.nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button,.nav a.nl{flex:1 0 56px}
+.nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{flex:1 0 56px}
 @media(min-width:700px){.nav{justify-content:center}}
 .life-row{align-items:center;gap:8px}.life-cost{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;font-size:14px}.life-cost small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
 .warn-t{color:var(--wr)!important}.life-sub{font-size:14px;font-weight:400;color:var(--mut)}
@@ -251,10 +251,10 @@ pre.prbody{white-space:pre-wrap;font-size:12px;max-height:40vh;overflow:auto;bac
 /* Bereiche als Seitenleiste links (statt unten) */
 body{padding-left:calc(max(12px,env(safe-area-inset-left,0px)) + 70px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
 .nav{top:0;bottom:0;right:auto;left:0;width:calc(env(safe-area-inset-left,0px) + 66px);flex-direction:column;justify-content:flex-start;gap:2px;overflow-x:hidden;overflow-y:auto;border-top:0;border-right:1px solid var(--bd);padding:calc(env(safe-area-inset-top,0px) + 10px) 4px calc(env(safe-area-inset-bottom,0px) + 10px) calc(env(safe-area-inset-left,0px) + 4px)}
-.nav button,.nav a.nl{flex:0 0 auto;max-width:none;width:100%;padding:8px 0;border-radius:12px;font-size:10px;line-height:1.15}
+.nav button{flex:0 0 auto;max-width:none;width:100%;padding:8px 0;border-radius:12px;font-size:10px;line-height:1.15}
 .nav button.on{background:var(--ac2)}
 .nav .badge{top:2px;left:calc(50% + 6px)}
-@media(min-width:700px){.nav{justify-content:flex-start}.nav button,.nav a.nl{max-width:none}}
+@media(min-width:700px){.nav{justify-content:flex-start}.nav button{max-width:none}}
 body.kb .nav{display:flex}
 body.kb{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
 /* Heute: Kopfkarte */
@@ -328,8 +328,8 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.03em}
 input,select,textarea{border-radius:12px!important}
 /* Schwebende dunkle Leiste */
 .nav{top:10px;bottom:10px;left:calc(env(safe-area-inset-left,0px) + 8px);width:64px;border-radius:26px;background:var(--rail);border:0;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);padding:12px 6px}
-.nav button,.nav a.nl{color:var(--railtx);border-radius:16px;font-size:9.5px}
-.nav button svg,.nav a.nl svg{width:20px;height:20px}
+.nav button{color:var(--railtx);border-radius:16px;font-size:9.5px}
+.nav button svg{width:20px;height:20px}
 .nav button.on{background:rgba(63,213,174,.16);color:#5fe3c0}
 .nav .badge{border:2px solid var(--rail)}
 /* Kopfkarte wie „Work's always better together“: dunkles Glas */
@@ -511,6 +511,3 @@ button:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible,sel
 .b29-cds{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.b29-cds div{position:relative;border:1px solid var(--bd);border-radius:12px;padding:8px 10px}.b29-cds b{font-size:1.5rem;font-variant-numeric:tabular-nums}.b29-cds small{color:var(--mut);margin-left:4px}.b29-cds span{display:block;font-size:.85rem}.b29-cds .chip{position:absolute;top:6px;right:6px;margin:0}
 .b29-prev{margin:6px 2px 0}
 .b29-wb .row{flex-wrap:wrap;gap:6px}
-
-/* Schnellzugriff (angeheftete Projekte) in der Leiste */
-.nav a.nl{text-decoration:none}.nav a.nl .nli{font-size:19px;line-height:22px;height:22px}

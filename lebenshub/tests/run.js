@@ -1114,18 +1114,16 @@ async function page(browser, url, seed, extra) {
     }
 
     if (sec(47)) {
-      console.log('47) Angeheftetes Projekt als Schnellzugriff in der Leiste');
+      console.log('47) Bereich Projekte in der Leiste, angeheftetes Projekt mit Schnellzugriff');
       const { p, errs, ctx } = await page(browser, url, FIX);
       const r = await p.evaluate(() => {
         runTool('set_project', { title: 'Test-App', tab: 'work', icon: '⚡', pin: true, navLabel: 'Energie-App', tags: ['Startup'], links: [{ t: 'App', u: 'https://claude.ai/artifact/test' }] });
-        render();
-        const a = document.querySelector('#nav a.nl'), nav = document.getElementById('nav');
-        return { href: a && a.getAttribute('href'), txt: a && a.textContent, target: a && a.target, over: nav.scrollWidth - nav.clientWidth };
+        TAB = 'projects'; render();
+        const navBtn = document.querySelector('#nav [data-v="projects"]'), a = document.querySelector('#body a.btn[href="https://claude.ai/artifact/test"]'), first = document.querySelector('#body .pj b');
+        return { nav: !!navBtn && /Projekte/.test(navBtn.textContent), quick: a && a.textContent, first: first && first.textContent, cards: document.querySelectorAll('#body .pj').length, all: projects().length };
       });
-      ok(r.href === 'https://claude.ai/artifact/test' && /Energie-App/.test(r.txt) && r.target === '_blank', 'Leiste zeigt „Energie-App“ mit Link', r);
-      await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(200);
-      const r2 = await p.evaluate(() => { const a = document.querySelector('#nav a.nl').getBoundingClientRect(), n = document.getElementById('nav').getBoundingClientRect(); return { left: a.left >= n.left - 1 && a.right <= n.right + 1, w: Math.round(a.width) }; });
-      ok(r2.left, 'Schnellzugriff passt in die linke Leiste', r2);
+      ok(r.nav, 'Leiste hat den Bereich „Projekte“', r);
+      ok(/Energie-App öffnen/.test(r.quick || '') && r.first === 'Test-App' && r.cards === r.all, 'angeheftetes Projekt steht oben mit „Energie-App öffnen“, alle Projekte sichtbar', r);
       ok(!errs.length, 'keine JavaScript-Fehler', errs);
       await ctx.close();
     }

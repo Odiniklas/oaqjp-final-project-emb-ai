@@ -18,8 +18,9 @@ const ICON = {
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   health: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>'
 };
-const TABS = [['today', 'Heute'], ['cal', 'Kalender'], ['chat', 'Odi'], ['routines', 'Routinen'], ['work', 'Arbeit'], ['startup', 'Startup'], ['learn', 'Lernen'], ['research', 'Forschung'], ['money', 'Finanzen'], ['life', 'Leben'], ['health', 'Gesundheit'], ['files', 'Wissen']];
+const TABS = [['today', 'Heute'], ['cal', 'Kalender'], ['chat', 'Odi'], ['routines', 'Routinen'], ['work', 'Arbeit'], ['startup', 'Startup'], ['projects', 'Projekte'], ['learn', 'Lernen'], ['research', 'Forschung'], ['money', 'Finanzen'], ['life', 'Leben'], ['health', 'Gesundheit'], ['files', 'Wissen']];
 ICON.learn = '<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>';
+ICON.projects = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>';
 ICON.startup = '<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.1 2.1 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/>';
 const BW = ['Entwurf', 'Versandt', 'Termin', 'Stand prüfen', 'Absage'];
 
@@ -320,7 +321,7 @@ function render() {
   const t = H.today();
   $('date').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const nd = dueRoutines(t).length;
-  $('nav').innerHTML = TABS.map(([id, l]) => `<button class="${TAB === id ? 'on' : ''}" data-act="tab" data-v="${id}" ${TAB === id ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>${l}${(id === 'today' || id === 'routines') && nd ? `<span class="badge">${nd}</span>` : ''}</button>`).join('') + (typeof pjNavLinks === 'function' ? pjNavLinks() : '');
+  $('nav').innerHTML = TABS.map(([id, l]) => `<button class="${TAB === id ? 'on' : ''}" data-act="tab" data-v="${id}" ${TAB === id ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>${l}${(id === 'today' || id === 'routines') && nd ? `<span class="badge">${nd}</span>` : ''}</button>`).join('');
   document.querySelector('.top [data-v=settings]').classList.toggle('on', TAB === 'settings');
   let h;
   if (TAB === 'today') h = askBar() + (typeof hubCards === 'function' ? hubCards('todayTop') : '') + viewToday() + (typeof hubCards === 'function' ? hubCards('today') : '') + (typeof reviewCard === 'function' ? reviewCard() : '');
@@ -329,6 +330,7 @@ function render() {
   else if (TAB === 'cal') h = typeof calView === 'function' ? calView() : '';
   else if (TAB === 'settings') h = viewSettings();
   else if (TAB === 'startup') h = startupView();
+  else if (TAB === 'projects') h = typeof projectsView === 'function' ? projectsView() : '';
   else if (TAB === 'learn') h = learnView();
   else if (TAB === 'chat') h = typeof viewChat === 'function' ? viewChat() : '';
   else h = (TAB === 'money' && typeof finView === 'function' ? finView() : '') + (TAB === 'money' && typeof radarCard === 'function' ? radarCard() : '') + (TAB === 'health' && typeof healthView === 'function' ? healthView() : '') + (TAB === 'health' && typeof bridgeCard === 'function' ? bridgeCard() : '') + (TAB === 'health' && typeof patternCard === 'function' ? patternCard() : '') + (TAB === 'work' && typeof workView === 'function' ? workView() : '') + (TAB === 'work' && typeof workCard === 'function' ? workCard() : '') + (TAB === 'research' && typeof researchView === 'function' ? researchView() : '') + (TAB === 'files' && typeof lageCard === 'function' ? lageCard() : '') + (TAB === 'files' ? upCard() : '') + (TAB === 'files' && typeof brainView === 'function' ? brainView() : '') + (TAB === 'files' && typeof promptCard === 'function' ? promptCard() : '') + (TAB === 'files' && typeof ttCard === 'function' ? ttCard() : '') + (TAB === 'files' && typeof promoCard === 'function' ? promoCard() : '') + (TAB === 'files' && typeof knowView === 'function' ? knowView() + '<h2 class="sect">Ablage – deine Unterlagen</h2>' : '') + C.filter(c => c.tab === TAB && !(c.hideEmpty && !S.lists[c.k].length)).map(c => listCard(c)).join('') + (typeof docsCard === 'function' && TAB !== 'files' && TAB !== 'research' ? docsCard(TAB) : '');

@@ -112,12 +112,16 @@ const PROJECT_TOOLS = [{ name: 'set_project', description: 'Projekt im Bereich F
     items: { type: 'object', description: 'verknüpfte Eintrags-IDs je Liste f, b, a, u, n, t' }, re: { type: 'string', description: 'Suchmuster für passende Termine/Schritte' },
     tags: { type: 'array', items: { type: 'string' } }, docs: { type: 'string', description: 'Suchmuster für abgelegte Dokumente' },
     facts: { type: 'array', items: { type: 'array', items: { type: 'string' } } }, order: { type: 'number' },
-    pin: { type: 'boolean', description: 'In der linken Leiste als Schnellzugriff anzeigen (öffnet den ersten Link)' }, navLabel: { type: 'string', description: 'kurzer Name in der Leiste, max. 16 Zeichen' } } } },
+    pin: { type: 'boolean', description: 'Im Bereich Projekte oben anheften, mit Schnellzugriff auf den ersten Link' }, navLabel: { type: 'string', description: 'kurzer Name für den Schnellzugriff, max. 16 Zeichen' } } } },
   { name: 'set_bw_wait', description: 'Datum setzen, bis zu dem auf Bewerbungs-Rückmeldungen gewartet wird (leer = entfernen).', input_schema: { type: 'object', additionalProperties: false, properties: { date: { type: 'string', description: 'JJJJ-MM-TT' } } } }];
-/* Schnellzugriff in der Navigationsleiste: angeheftete Projekte öffnen ihren ersten Link (z. B. eine App) */
-function pjNavLinks() {
-  return projects().filter(p => p.pin && p.links && p.links[0] && /^https:\/\//.test(p.links[0].u)).slice(0, 3)
-    .map(p => `<a class="nl" href="${esc(p.links[0].u)}" target="_blank" rel="noopener" title="${esc(p.title + ' öffnen')}"><span class="nli" aria-hidden="true">${esc(p.icon || '🔗')}</span>${esc(p.navLabel || p.title.slice(0, 12))}</a>`).join('');
+/* Bereich „Projekte“: alle Projekte an einem Ort. Angeheftete (pin) stehen oben mit Schnellzugriff auf ihren ersten Link (z. B. eine App). */
+function projectsView() {
+  const P = projects(), isSU = p => (p.tags || []).some(x => /^startup$/i.test(String(x)));
+  const pins = P.filter(p => p.pin && p.links && p.links[0] && /^https:\/\//.test(p.links[0].u));
+  const order = [...P.filter(p => p.pin), ...P.filter(p => !p.pin && isSU(p)), ...P.filter(p => !p.pin && !isSU(p) && p.tab === 'work'), ...P.filter(p => !p.pin && !isSU(p) && p.tab !== 'work')];
+  const quick = pins.length ? `<section class="card wide"><h2>Schnellzugriff<small>${pins.length}</small></h2><div class="btns">${pins.map(p => `<a class="btn" href="${esc(p.links[0].u)}" target="_blank" rel="noopener">${esc(p.icon || '🔗')} ${esc(p.navLabel || p.title)} öffnen</a>`).join('')}</div></section>` : '';
+  const head = `<section class="card wide"><h2>Projekte<small>${P.length}</small></h2><div class="hint">${P.length ? 'Alle Projekte aus Arbeit, Startup und Forschung an einem Ort.' : 'Noch keine Projekte. Claude oder Odi legen sie an („Leg ein Projekt … an“).'}</div></section>`;
+  return head + quick + order.map(pjCard).join('');
 }
 function projectsSnapshotText() { return JSON.stringify(projects().map(p => [p.tab, p.title, p.stage, p.next, p.nextDate])); }
 function researchView() {
