@@ -165,5 +165,8 @@ function startupView() {
   const dec = `<section class="card wide"><h2>Offene Entscheidungen</h2>${SU_DEC.map(x => `<div style="padding:5px 0;font-size:14px">◆ ${esc(x)}</div>`).join('')}</section>`;
   const cal = `<section class="card wide"><h2>Termine &amp; Gates</h2>${ms}</section>`;
   const qs = `<section class="card wide"><h2>Offen: Das brauche ich von dir<small>${SU_Q.length} Punkte</small></h2><div class="hint">Mit diesen Antworten werden Plan, Briefings und Zahlen genauer. Sag sie mir im Chat mit Odi oder hier in Claude.</div>${SU_Q.map(([a, b, c]) => `<div style="padding:7px 0;border-bottom:1px solid var(--bd)"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px">${esc(a)}</b><span class="chip" style="cursor:default">${esc(c)}</span></div><div style="color:var(--mut);font-size:13px">${esc(b)}</div></div>`).join('')}</section>`;
-  return hero + qs + cal + phases + tasks + ideas + dec;
+  /* Projekte mit Tag „Startup“ (per set_project) stehen oben – dort liegen App, Partner und nächste Schritte */
+  const own = typeof projects === 'function' && typeof pjCard === 'function' ? projects().filter(p => (p.tags || []).some(x => /^startup$/i.test(String(x)))) : [];
+  const top = own.length ? `<section class="card wide"><h2>🧭 Meine Startup-Projekte<small>${own.length}</small></h2><div class="hint">Alles mit dem Tag „Startup“: App, Partner, nächste Schritte. Neue Projekte legt Claude über die Inbox an.</div></section>` + own.map(pjCard).join('') : '';
+  return top + hero + qs + cal + phases + tasks + ideas + dec;
 }
