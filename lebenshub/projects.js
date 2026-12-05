@@ -99,6 +99,8 @@ function projectTool(name, x) {
   if (Array.isArray(x.facts)) p.facts = x.facts.filter(f => Array.isArray(f) && f.length === 2).slice(0, 8).map(f => [String(f[0]).slice(0, 40), String(f[1]).slice(0, 80)]);
   if (x.items && typeof x.items === 'object') { p.items = {}; ['f', 'b', 'a', 'u', 'n', 't'].forEach(k => { if (Array.isArray(x.items[k])) p.items[k] = x.items[k].map(String).slice(0, 20); }); }
   if (x.order != null) p.order = +x.order || 0;
+  if (x.pin != null) p.pin = !!x.pin;
+  if (x.navLabel != null) p.navLabel = String(x.navLabel).slice(0, 16);
   P.sort((a, b) => (a.order || 0) - (b.order || 0));
   return { label: '📁 Projekt: ' + p.title, result: 'gespeichert, id=' + p.id };
 }
@@ -109,8 +111,14 @@ const PROJECT_TOOLS = [{ name: 'set_project', description: 'Projekt im Bereich F
     links: { type: 'array', items: { type: 'object', properties: { t: { type: 'string' }, u: { type: 'string' } } } },
     items: { type: 'object', description: 'verknüpfte Eintrags-IDs je Liste f, b, a, u, n, t' }, re: { type: 'string', description: 'Suchmuster für passende Termine/Schritte' },
     tags: { type: 'array', items: { type: 'string' } }, docs: { type: 'string', description: 'Suchmuster für abgelegte Dokumente' },
-    facts: { type: 'array', items: { type: 'array', items: { type: 'string' } } }, order: { type: 'number' } } } },
+    facts: { type: 'array', items: { type: 'array', items: { type: 'string' } } }, order: { type: 'number' },
+    pin: { type: 'boolean', description: 'In der linken Leiste als Schnellzugriff anzeigen (öffnet den ersten Link)' }, navLabel: { type: 'string', description: 'kurzer Name in der Leiste, max. 16 Zeichen' } } } },
   { name: 'set_bw_wait', description: 'Datum setzen, bis zu dem auf Bewerbungs-Rückmeldungen gewartet wird (leer = entfernen).', input_schema: { type: 'object', additionalProperties: false, properties: { date: { type: 'string', description: 'JJJJ-MM-TT' } } } }];
+/* Schnellzugriff in der Navigationsleiste: angeheftete Projekte öffnen ihren ersten Link (z. B. eine App) */
+function pjNavLinks() {
+  return projects().filter(p => p.pin && p.links && p.links[0] && /^https:\/\//.test(p.links[0].u)).slice(0, 3)
+    .map(p => `<a class="nl" href="${esc(p.links[0].u)}" target="_blank" rel="noopener" title="${esc(p.title + ' öffnen')}"><span class="nli" aria-hidden="true">${esc(p.icon || '🔗')}</span>${esc(p.navLabel || p.title.slice(0, 12))}</a>`).join('');
+}
 function projectsSnapshotText() { return JSON.stringify(projects().map(p => [p.tab, p.title, p.stage, p.next, p.nextDate])); }
 function researchView() {
   const P = projects('research');

@@ -1112,6 +1112,23 @@ async function page(browser, url, seed, extra) {
       ok(!errs.length, 'keine JavaScript-Fehler', errs);
       await ctx.close();
     }
+
+    if (sec(47)) {
+      console.log('47) Angeheftetes Projekt als Schnellzugriff in der Leiste');
+      const { p, errs, ctx } = await page(browser, url, FIX);
+      const r = await p.evaluate(() => {
+        runTool('set_project', { title: 'Test-App', tab: 'work', icon: '⚡', pin: true, navLabel: 'Energie-App', tags: ['Startup'], links: [{ t: 'App', u: 'https://claude.ai/artifact/test' }] });
+        render();
+        const a = document.querySelector('#nav a.nl'), nav = document.getElementById('nav');
+        return { href: a && a.getAttribute('href'), txt: a && a.textContent, target: a && a.target, over: nav.scrollWidth - nav.clientWidth };
+      });
+      ok(r.href === 'https://claude.ai/artifact/test' && /Energie-App/.test(r.txt) && r.target === '_blank', 'Leiste zeigt „Energie-App“ mit Link', r);
+      await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(200);
+      const r2 = await p.evaluate(() => { const a = document.querySelector('#nav a.nl').getBoundingClientRect(), n = document.getElementById('nav').getBoundingClientRect(); return { left: a.left >= n.left - 1 && a.right <= n.right + 1, w: Math.round(a.width) }; });
+      ok(r2.left, 'Schnellzugriff passt in die linke Leiste', r2);
+      ok(!errs.length, 'keine JavaScript-Fehler', errs);
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
   sec(0); const slow = TIMES.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
   console.log('\nDauer ' + Math.round((Date.now() - T0) / 1000) + ' s · langsamste Abschnitte: ' + slow.map(([n, ms]) => n + ') ' + (ms / 1000).toFixed(1) + ' s').join(', ') + (ONLY.size ? ' · nur ' + [...ONLY].join(',') : ''));
